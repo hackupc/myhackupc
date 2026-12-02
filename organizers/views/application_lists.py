@@ -15,6 +15,7 @@ from applications import emails
 from applications.emails import send_batch_emails
 from applications.models import (
     APP_PENDING,
+    APP_DISCARDED,
     APP_DUBIOUS,
     APP_BLACKLISTED,
     APP_INVITED,
@@ -257,9 +258,9 @@ class WaitlistedApplicationsListView(
 ):
     # This view is to send all hacker applications left under_review to waitlisted
     def post(self, request, *args, **kwargs):
-        models.HackerApplication.objects.filter(status=APP_PENDING).update(
-            status=APP_REJECTED
-        )
+        models.HackerApplication.objects.filter(
+            status__in=[APP_PENDING, APP_DISCARDED]
+        ).update(status=APP_REJECTED)
         return HttpResponse(status=200)
 
 
