@@ -66,6 +66,9 @@ def discard_application(application, user):
         application=application, user=user
     )
     discards_required = getattr(settings, "DISCARDS_REQUIRED", 5)
+    # A discard also counts as a (blank) vote so it raises reviewed stats
+    if not application.vote_set.filter(user=user).exists():
+        add_vote(application, user, None, None)
     if created and application.discards.count() >= discards_required:
         application.status = APP_DISCARDED
         application.save()
