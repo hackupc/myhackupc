@@ -3,10 +3,12 @@ from django.urls import reverse
 
 from applications.models import APP_BLACKLISTED, APP_DISCARDED, APP_DUBIOUS, APP_INVITED, APP_PENDING, APP_REJECTED
 from applications.models.hacker import HackerApplication
+from organizers.models import MY_VOTE_NONE, MY_VOTE_SKIPPED, MY_VOTE_VOTED, Vote
 from teams.models import Team
 from tests.factories import (
     HackerApplicationFactory,
     MentorApplicationFactory,
+    OrganizerUserFactory,
     SponsorApplicationFactory,
     VolunteerApplicationFactory,
 )
@@ -202,3 +204,45 @@ def test_invite_team_list_counts_discarded_members(director_client):
     assert [(r["user__team__team_code"], r["members"], r["live_pending"]) for r in rows] == [
         (team_code, 4, 1)
     ]
+
+
+@pytest.mark.django_db
+def test_application_list_shows_my_vote(organizer_client):
+    client, organizer = organizer_client
+    voted = HackerApplicationFactory()
+    skipped = HackerApplicationFactory()
+    voted_by_other = HackerApplicationFactory()
+    Vote.objects.create(application=voted, user=organizer, tech=4, personal=3)
+    Vote.objects.create(application=skipped, user=organizer, tech=None, personal=None)
+    Vote.objects.create(application=voted_by_other, user=OrganizerUserFactory(), tech=4, personal=3)
+
+    response = client.get(reverse("app_list"))
+
+    my_votes = {row.record.pk: row.record.my_vote for row in response.context["table"].rows}
+    assert response.status_code == 200
+    assert my_votes == {voted.pk: MY_VOTE_VOTED, skipped.pk: MY_VOTE_SKIPPED, voted_by_other.pk: MY_VOTE_NONE}
+
+
+@pytest.mark.django_db
+def test_application_list_filters_not_voted_by_me(organizer_client):
+    client, organizer = organizer_client
+    voted = HackerApplicationFactory()
+    not_voted = HackerApplicationFactory()
+    Vote.objects.create(application=voted, user=organizer, tech=4, personal=3)
+
+    response = client.get(reverse("app_list"), {"my_vote": MY_VOTE_NONE})
+
+    assert response.status_code == 200
+    assert [row.record.pk for row in response.context["table"].rows] == [not_voted.pk]
+
+
+@pytest.mark.django_db
+def test_application_detail_shows_my_vote(organizer_client):
+    client, organizer = organizer_client
+    app = HackerApplicationFactory()
+    Vote.objects.create(application=app, user=organizer, tech=4, personal=3)
+
+    response = client.get(reverse("app_detail", kwargs={"id": app.uuid_str}))
+
+    assert response.status_code == 200
+    assert response.context["my_vote"] == "Voted"
