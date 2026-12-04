@@ -339,6 +339,27 @@
                 });
             }
             
+            // Check the phone number when leaving the field (same format as the server validation),
+            // and re-check while typing once the error is shown so it clears as soon as it is fixed
+            var phone = $('#id_phone_number');
+            if (phone.length && phone.attr('type') !== 'hidden') {
+                var phone_regex = /^\+?1?\d{1,4}(\s?\d{1,4}){2,8}$/;
+                var phone_error = $('<span class="help-block" style="display: none;"></span>').text(
+                    "Phone number must be entered in the format: '+#########'. Up to 16 digits allowed, with optional spaces."
+                );
+                phone.after(phone_error);
+                var check_phone = function () {
+                    var value = phone.val().trim();
+                    var invalid = value !== '' && (value.length > 16 || !phone_regex.test(value));
+                    phone.parent().toggleClass('has-error', invalid);
+                    phone_error.toggle(invalid);
+                };
+                phone.on('blur', check_phone);
+                phone.on('input', function () {
+                    if (phone_error.is(':visible')) check_phone();
+                });
+            }
+
             {% if app_type == 'H' %}
             
                 // check and display remaining characters from the textarea with id description and projects
