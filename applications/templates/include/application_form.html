@@ -47,6 +47,7 @@
 
 <link href='https://fonts.googleapis.com/css?family=Silkscreen' rel='stylesheet'>
 <script src="{% static 'lib/typeahead.min.js' %}"></script>
+<script src="{% static 'js/accent_insensitive_typeahead.js' %}"></script>
 <script src="{% static 'js/form_modifiers.js' %}"></script>
 <!-- <script type="text/javascript" src=""></script> -->
 
@@ -103,7 +104,7 @@
                     var matches = [];
                     // find the strings starting with the query
                     $.each(json, function (i, city) {
-                        if (city.toLowerCase().indexOf(query.toLowerCase()) !== -1) {
+                        if (normalize_text(city).indexOf(normalize_text(query)) !== -1) {
                             matches.push(city);
                         }
                     });
