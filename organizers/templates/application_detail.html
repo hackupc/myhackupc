@@ -135,6 +135,7 @@
                 </dt>
                 <dd></dd>
                 {% include 'include/field.html' with desc='University' value=app.university %}
+                {% include 'include/field.html' with desc='Studies' value=app.get_kind_studies_display %}
                 {% include 'include/field.html' with desc='Graduation' value=app.graduation_year %}
                 {% include 'include/field.html' with desc='Degree' value=app.degree %}
                 <hr>
