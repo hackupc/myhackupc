@@ -10,7 +10,8 @@
         <p>Send this to whoever you want to join this team. Remember that teams have a maximum size of {{ h_max_team }}
             hackers</p>
 
-        <p>Remember these teams are only to apply as a group to make sure your friends are accepted with you. You can change the team afterwards on the event.</p>
+        <p>Remember these teams are only to apply as a group. You can change the team afterwards on the event.</p>
+        <p><strong>Remember that just because one of your teammates gets accepted doesn’t mean you will too.</strong></p>
         <br>
         <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; display: inline-block; border: 1px solid #ffeeba;">
           <p class="team-info" style="margin: 0; color: #856404;">
@@ -52,8 +53,9 @@
 
 
     {% elif not h_app_closed and not team %}
-        <p>Do you have already a team? Join it below. Otherwise you can create a new team. </p>
-        <p>These teams are only to apply as a group to make sure your friends are accepted with you. You can change the team afterwards on the event.</p>
+        <p>Do you already have a team? Join it below. Otherwise you can create a new team. </p>
+        <p>These teams are only to apply as a group. You can change the team afterwards on the event.</p>
+        <p><strong>Remember that just because one of your teammates gets accepted doesn’t mean you will too.</strong></p>
         <p>When one of your teammates is accepted, any hackers <strong>will not be able to join the team</strong>.</p>
         <form action="" method="post" class="form">
             {% csrf_token %}
