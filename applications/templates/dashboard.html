@@ -85,6 +85,7 @@
         {% elif application.is_attended %}
             <div class="col-md-12">
                 <p class="lead">Welcome to {{ h_name }}. Let us know if you need any help!</p>
+                {% include 'include/email_notice.html' %}
                 {% if h_live %}
                     <p>Follow our live page for more information during the event</p>
                     <a href="{{ h_live }}" target="_blank" class="btn btn-block btn-success">Go to live page</a>
@@ -109,6 +110,7 @@
                 </div>
             {% endif %}
                 <div class="col-md-8">
+                {% include 'include/email_notice.html' %}
                 {% if not h_discord and not application.online %}
                     <p>Thank you {{ user.get_full_name }} for confirming your attendance
                         to {{ h_name }}! In order to make registration go smoother, please show us this QR code during the
@@ -150,6 +152,7 @@
                     confirm
                     your attendance as soon as possible.
                 </div>
+                {% include 'include/email_notice.html' %}
                 
                 
 
