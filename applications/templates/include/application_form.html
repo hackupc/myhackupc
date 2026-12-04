@@ -345,6 +345,14 @@
                 setUpCharCounterOn('#description', '#description_char_count');
                 
                 setUpCharCounterOn('#projects', '#projects_char_count');
+
+                // graduation month is only asked when graduating in GRADUATION_MONTH_YEAR
+                var graduation_year = $('#id_graduation_year');
+                var graduation_month = $('#id_graduation_month');
+                conditional_field(graduation_month, graduation_year, function () {
+                    return graduation_year.val() === String(graduation_year.data('month-year'));
+                });
+                graduation_month.parent().addClass('required');
                 
             {% endif %}
             {% if app_type == 'M' %}
@@ -431,10 +439,19 @@
                 conditional_field(graduation_year, student, function () {
                     return worker.prop("checked");
                 });
+                // graduation month is only asked when studying and graduating in GRADUATION_MONTH_YEAR
+                var graduation_month = $('#id_graduation_month');
+                var show_graduation_month = function () {
+                    return worker.prop("checked") && graduation_year.val() === String(graduation_year.data('month-year'));
+                };
+                conditional_field(graduation_month, graduation_year, show_graduation_month);
+                conditional_field(graduation_month, worker, show_graduation_month);
+                conditional_field(graduation_month, student, show_graduation_month);
                 company_mentor.parent().addClass('required');
                 university_mentor.parent().addClass('required');
                 degree_mentor.parent().addClass('required');
                 graduation_year.parent().addClass('required');
+                graduation_month.parent().addClass('required');
         {% endif %}
         {% if not application %}
             var timer;

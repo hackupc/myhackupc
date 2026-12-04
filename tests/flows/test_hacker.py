@@ -17,6 +17,7 @@ VALID_HACKER_FORM = {
     "origin": "Barcelona, Barcelona, Spain",
     "description": "I want to build things at a hackathon.",
     "graduation_year": "2026",
+    "graduation_month": "6",
     "gender": "NA",
     "first_timer": True,
     "lennyface": "( ͡° ͜ʖ ͡°)",
@@ -49,6 +50,28 @@ def test_hacker_can_submit_application(hacker_client):
     response = client.post(reverse("dashboard"), data=data)
     assert response.status_code == 302
     assert HackerApplication.objects.filter(user=user, status=APP_PENDING).exists()
+    assert HackerApplication.objects.get(user=user).graduation_month == 6
+
+
+@pytest.mark.django_db
+def test_hacker_graduation_month_required_for_2026(hacker_client):
+    client, user = hacker_client
+    resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
+    data = {**VALID_HACKER_FORM, "graduation_month": "", "resume": resume}
+    response = client.post(reverse("dashboard"), data=data)
+    assert response.status_code == 200
+    assert "graduation_month" in response.context["form"].errors
+    assert not HackerApplication.objects.filter(user=user).exists()
+
+
+@pytest.mark.django_db
+def test_hacker_graduation_month_ignored_after_2026(hacker_client):
+    client, user = hacker_client
+    resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
+    data = {**VALID_HACKER_FORM, "graduation_year": "2027", "resume": resume}
+    response = client.post(reverse("dashboard"), data=data)
+    assert response.status_code == 302
+    assert HackerApplication.objects.get(user=user).graduation_month is None
 
 
 @pytest.mark.django_db
