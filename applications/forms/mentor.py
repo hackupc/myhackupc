@@ -121,7 +121,7 @@ class MentorApplicationForm(_BaseApplicationForm):
         choices=models.YEARS_SELECT,
         help_text="What year have you graduated on or when will you graduate",
         label="What year are you expecting to graduate?",
-        widget=forms.Select(),
+        widget=forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),
     )
 
     def __init__(self, *args, **kwargs):
@@ -278,7 +278,7 @@ class MentorApplicationForm(_BaseApplicationForm):
         widgets = {
             "origin": forms.TextInput(attrs={"autocomplete": "off"}),
             "participated": forms.Textarea(attrs={"rows": 3, "cols": 40}),
-            "graduation_year": forms.Select(),
+            "graduation_year": forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),
             "graduation_month": forms.Select(),
             "english_level": forms.RadioSelect(),
             "fluent": forms.Textarea(attrs={"rows": 2, "cols": 40}),

@@ -315,7 +315,7 @@ class HackerApplicationForm(_BaseApplicationForm):
             "discover": CustomSelect(choices=discover_choices),
             "tshirt_size": forms.Select(),
             "diet": forms.Select(),
-            "graduation_year": forms.Select(),
+            "graduation_year": forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),
             "graduation_month": forms.Select(),
         }
 
