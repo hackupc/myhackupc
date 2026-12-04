@@ -115,7 +115,23 @@ PREVIOUS_HACKS_MENTOR = [
 ]
 
 YEARS = [
-    (int(size), size) for size in ("2025 2026 2027 2028 2029 2030 2031 2032".split(" "))
+    (int(size), size) for size in ("2026 2027 2028 2029 2030 2031 2032 2033".split(" "))
+]
+# Graduation month is only asked when graduating in this year
+GRADUATION_MONTH_YEAR = 2026
+MONTHS = [
+    (1, "January"),
+    (2, "February"),
+    (3, "March"),
+    (4, "April"),
+    (5, "May"),
+    (6, "June"),
+    (7, "July"),
+    (8, "August"),
+    (9, "September"),
+    (10, "October"),
+    (11, "November"),
+    (12, "December"),
 ]
 DEFAULT_YEAR = datetime.now().year + 1
 

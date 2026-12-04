@@ -10,6 +10,7 @@ class HackerApplicationForm(_BaseApplicationForm):
                 {"name": "university", "space": 12},
                 {"name": "degree", "space": 12},
                 {"name": "graduation_year", "space": 12},
+                {"name": "graduation_month", "space": 12},
             ],
             "description": "Hey there! Before we begin, as a student hackathon we need some information on your education background.",
         },
@@ -188,6 +189,15 @@ class HackerApplicationForm(_BaseApplicationForm):
         cc = self.cleaned_data.get("cvs_edition", False)
         return cc
 
+    def clean_graduation_month(self):
+        month = self.cleaned_data.get("graduation_month")
+        year = self.cleaned_data.get("graduation_year")
+        if year != models.GRADUATION_MONTH_YEAR:
+            return None
+        if not month:
+            raise forms.ValidationError("Choose your graduation month, please")
+        return month
+
     def clean_reimb(self):
         reimb = self.cleaned_data.get("reimb", False)
         deadline = getattr(settings, "REIMBURSEMENT_DEADLINE", False)
@@ -250,6 +260,7 @@ class HackerApplicationForm(_BaseApplicationForm):
 
         help_texts = {
             "gender": "This is for demographic purposes. You can skip this question if you want.",
+            "graduation_year": "Please note that if you graduated more than a year ago you aren't allowed to participate",
             "degree": "What's your major/degree?",
             "other_diet": "Please note that the logistics team needs this information to ensure we can do our best to accommodate everyone’s needs. However, if dietary requirements are not clearly justified or specified in advance, it may be impossible for us to provide the appropriate options.",
             "lennyface": 'tip: you can chose from here <a href="http://textsmili.es/" target="_blank">'
@@ -300,13 +311,15 @@ class HackerApplicationForm(_BaseApplicationForm):
             "discover": CustomSelect(choices=discover_choices),
             "tshirt_size": forms.Select(),
             "diet": forms.Select(),
-            "graduation_year": forms.RadioSelect(),
+            "graduation_year": forms.Select(),
+            "graduation_month": forms.Select(),
         }
 
         labels = {
             "gender": "What gender do you identify as?",
             "other_gender": "Self-describe",
             "graduation_year": "What year are you expecting to graduate?",
+            "graduation_month": "What month are you expecting to graduate?",
             "tshirt_size": "What's your t-shirt size?",
             "diet": "Dietary requirements",
             "phone_number": "Phone number",
