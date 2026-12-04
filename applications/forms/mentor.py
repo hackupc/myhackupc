@@ -118,7 +118,7 @@ class MentorApplicationForm(_BaseApplicationForm):
 
     graduation_year = forms.ChoiceField(
         required=False,
-        choices=models.YEARS,
+        choices=models.YEARS_SELECT,
         help_text="What year have you graduated on or when will you graduate",
         label="What year are you expecting to graduate?",
         widget=forms.Select(),
@@ -126,6 +126,9 @@ class MentorApplicationForm(_BaseApplicationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["graduation_month"].choices = models.MONTHS_SELECT
+        if self.instance._state.adding:
+            self.initial["graduation_year"] = ""
 
     bootstrap_field_info = {
         "👤 Personal Info": {

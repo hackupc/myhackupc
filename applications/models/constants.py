@@ -134,6 +134,9 @@ MONTHS = [
     (12, "December"),
 ]
 DEFAULT_YEAR = datetime.now().year + 1
+# Dropdown choices with an empty first option, so the applicant must pick one
+YEARS_SELECT = [("", "Select your graduation year")] + YEARS
+MONTHS_SELECT = [("", "Select your graduation month")] + MONTHS
 
 ENGLISH_LEVEL = [(i, str(i)) for i in range(1, 5 + 1)]
 

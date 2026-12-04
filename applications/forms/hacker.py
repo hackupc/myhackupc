@@ -184,6 +184,10 @@ class HackerApplicationForm(_BaseApplicationForm):
         )
         self.fields["resume"].required = True
         self.fields["gender"].required = False
+        self.fields["graduation_year"].choices = models.YEARS_SELECT
+        self.fields["graduation_month"].choices = models.MONTHS_SELECT
+        if self.instance._state.adding:
+            self.initial["graduation_year"] = ""
 
     def clean_cvs_edition(self):
         cc = self.cleaned_data.get("cvs_edition", False)
