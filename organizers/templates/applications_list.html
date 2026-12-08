@@ -14,24 +14,22 @@
 
 {% block table_footer %}
     {% if not otherApplication and user.is_director %}
-        <div>
-            <a href="{% querystring '_export'='csv' %}" class="btn-block btn btn-info">Export CSV</a>
-            <a href="{% url 'invite_list' %}" class="btn-block btn btn-default">Send hacker invites</a>
+        <div class="application-list-actions">
+            <a href="{% querystring '_export'='csv' %}" class="btn btn-info application-export-button">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV
+            </a>
+            <a href="{% url 'invite_list' %}" class="btn btn-default">Send hacker invites</a>
         </div>
     {% elif createUser %}
-      <div>
-        <a class="btn-block btn btn-info" href={% url 'sponsor_signup' %}>Create new Sponsor</a>
-      </div>
+        <div class="application-list-actions">
+            <a class="btn btn-info" href="{% url 'sponsor_signup' %}">Create new Sponsor</a>
+        </div>
     {% endif %}
     {% if emails %}
-      <div style="padding-top: 15px;">
-        <div class="col-md-8">
-          <input class="form-control" id='copy' type="text" value="{{ emails }}"/>
+        <div class="application-list-mail-tools">
+            <input class="form-control" id="copy" type="text" value="{{ emails }}" readonly aria-label="Application email addresses">
+            <button type="button" class="btn btn-info" onclick="copy_mails()">Copy mails</button>
         </div>
-        <div class="col-md-4">
-          <a onclick="copy_mails()" style="margin: 0px" class="btn-block btn btn-info">Copy mails</a>
-        </div>
-      </div>
     {% endif %}
 
 {% endblock %}

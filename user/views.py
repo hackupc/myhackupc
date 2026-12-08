@@ -12,7 +12,7 @@ from django.utils.http import urlsafe_base64_decode
 from django.views import View
 from django.views.generic import TemplateView
 
-from app.utils import reverse
+from app.utils import is_app_closed, reverse
 from applications import models as a_models
 from user import forms, models, tokens, providers
 from user.forms import SetPasswordForm, PasswordResetForm
@@ -68,6 +68,14 @@ def login(request):
 def signup(request, u_type):
     if request.user.is_authenticated:
         return HttpResponseRedirect(reverse('root'))
+    app_type = APPLICATION_TYPE.get(u_type, 'H')
+    if request.method == 'POST' and is_app_closed(app_type):
+        messages.info(request, 'Applications are closed.')
+        return render(
+            request,
+            'signup.html',
+            {'form': forms.RegisterForm(), 'app_type': app_type},
+        )
     # if this is a POST request we need to process the form data
     if request.method == 'POST':
         form = forms.RegisterForm(request.POST, type=u_type)
@@ -89,7 +97,7 @@ def signup(request, u_type):
     else:
         form = forms.RegisterForm()
 
-    return render(request, 'signup.html', {'form': form, 'app_type': APPLICATION_TYPE.get(u_type, 'H')})
+    return render(request, 'signup.html', {'form': form, 'app_type': app_type})
 
 
 class Logout(View):

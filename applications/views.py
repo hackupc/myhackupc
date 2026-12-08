@@ -20,7 +20,7 @@ from django.views.generic import TemplateView
 from app import slack
 from app.hackathon_variables import MAX_REIMBURSEMENTS_UNTIL_WAITLIST
 from app.slack import SlackInvitationException
-from app.utils import reverse, hacker_tabs
+from app.utils import reverse, hacker_tabs, is_app_closed
 from app.views import TabsView
 from applications import models, emails, forms
 from organizers.tables import SponsorFilter, SponsorListTableWithNoAction
@@ -237,6 +237,9 @@ class HackerDashboard(DashboardMixin, TabsView):
         action = self.request.POST.get("action", None)
         if action == "confirm" and request.user.application is not None:
             return self.confirm_application(request, request.user.application)
+        if is_app_closed(request.user.type):
+            messages.info(request, "Applications are closed.")
+            return HttpResponseRedirect(reverse("root"))
         ApplicationForm = VIEW_APPLICATION_FORM_TYPE.get(
             self.request.user.type, forms.HackerApplicationForm
         )
@@ -328,6 +331,9 @@ class HackerApplication(IsHackerMixin, TabsView):
         return context
 
     def post(self, request, *args, **kwargs):
+        if is_app_closed(request.user.type):
+            messages.info(request, "Applications are closed.")
+            return HttpResponseRedirect(reverse("root"))
         ApplicationForm = VIEW_APPLICATION_FORM_TYPE.get(
             self.request.user.type, forms.HackerApplicationForm
         )

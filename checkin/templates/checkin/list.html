@@ -12,17 +12,20 @@
 {% block head_title %}Check-in{% endblock %}
 
 {% block panel %}
-    <form id="checkin-search" action="" method="get" class="form text-left filter">
-        <div style="display: flex">
-            <div style="width: 100%; margin-right: 10px" >
+    <form id="checkin-search" action="" method="get" class="form text-left filter table-filter-form checkin-filter-form">
+        <div class="checkin-search-row">
+            <div class="checkin-search-field">
                 {% include 'include/input.html' with desc='Search' name='search' id='id_search' %}
+                <button type="submit" class="btn checkin-search-submit" aria-label="Search applications">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
             </div>
-            <div class="ms-2">
-                <button type="button" id="qr_button" class="btn btn-primary"><i class="fa-solid fa-qrcode"></i></button>
+            <div class="checkin-qr-action">
+                <button type="button" id="qr_button" class="btn btn-primary" aria-label="Scan QR code">
+                    <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
-
-        <button type="submit" class="btn btn-info">Filter</button>
     </form>
 {% endblock %}
 
@@ -33,8 +36,6 @@
     <script nonce="{{ request.csp_nonce }}">
         $(document).ready(() => {
             let qr_button = $('#qr_button')
-            qr_button.css('margin-top', `${$('label[for="id_search"]').outerHeight(true)}px`)
-
             let scanner = new Scanner('qr-video', (content) => {
                 if (content.data) {
                     scanner.stop()

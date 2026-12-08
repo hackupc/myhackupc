@@ -3,6 +3,7 @@ import django_tables2 as tables
 from django import forms
 from django.conf import settings
 from django.db.models import Q
+from django.urls import reverse
 
 from applications.models import (
     HackerApplication,
@@ -19,6 +20,13 @@ class ApplicationFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter", label="Search")
     status = django_filters.MultipleChoiceFilter(
         "status", label="Status", choices=STATUS, widget=forms.CheckboxSelectMultiple
+    )
+    under_age = django_filters.TypedChoiceFilter(
+        field_name="under_age",
+        label="Under age",
+        choices=(("", "Off"), ("true", "Yes"), ("false", "No")),
+        coerce=lambda value: value == "true",
+        widget=forms.RadioSelect,
     )
 
     def search_filter(self, queryset, name, value):
@@ -89,6 +97,15 @@ def get_fields_invite_filter():
     return fields
 
 
+def valid_application_filter():
+    return django_filters.TypedChoiceFilter(
+        field_name="valid",
+        label="Valid",
+        choices=(("", "Off"), ("true", "Yes"), ("false", "No")),
+        coerce=lambda value: value == "true",
+    )
+
+
 class InviteFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter", label="Search")
 
@@ -114,6 +131,14 @@ def get_application_list_fields():
     return fields
 
 
+def application_row_attrs(detail_url_name):
+    return {
+        "data-detail-url": lambda record: reverse(
+            detail_url_name, kwargs={"id": record.uuid}
+        )
+    }
+
+
 class ApplicationsListTable(tables.Table):
     detail = tables.TemplateColumn(
         "<a href='{% url 'app_detail' record.uuid %}'>Detail</a> ",
@@ -132,6 +157,7 @@ class ApplicationsListTable(tables.Table):
         fields = get_application_list_fields()
         empty_text = "No applications available"
         order_by = "-vote_avg"
+        row_attrs = application_row_attrs("app_detail")
 
 
 class DubiousListTable(tables.Table):
@@ -148,6 +174,7 @@ class DubiousListTable(tables.Table):
         fields = ["user.name", "user.email", "university", "origin", "contacted"]
         empty_text = "No dubious applications"
         order_by = "status_update_date"
+        row_attrs = application_row_attrs("app_detail")
 
 
 class BlacklistListTable(tables.Table):
@@ -165,6 +192,7 @@ class BlacklistListTable(tables.Table):
         fields = ["user.name", "user.email", "university", "origin"]
         empty_text = "No blacklisted applications"
         order_by = "status_update_date"
+        row_attrs = application_row_attrs("app_detail")
 
 
 def get_admin_application_list_fields():
@@ -195,6 +223,7 @@ class AdminApplicationsListTable(tables.Table):
         empty_text = "No applications available"
         order_by = "-vote_avg"
         orderable = False
+        row_attrs = application_row_attrs("app_detail")
 
 
 class AdminTeamListTable(tables.Table):
@@ -221,6 +250,8 @@ class AdminTeamListTable(tables.Table):
 
 
 class VolunteerFilter(ApplicationFilter):
+    valid = valid_application_filter()
+
     class Meta:
         model = VolunteerApplication
         fields = ["search", "status", "valid"]
@@ -242,9 +273,12 @@ class VolunteerListTable(tables.Table):
         fields = ["user.name", "user.email", "status", "valid"]
         empty_text = "No Volunteer Application available"
         order_by = "-submission_date"
+        row_attrs = application_row_attrs("volunteer_detail")
 
 
 class MentorFilter(ApplicationFilter):
+    valid = valid_application_filter()
+
     class Meta:
         model = MentorApplication
         fields = ["search", "status", "valid"]
@@ -266,6 +300,7 @@ class MentorListTable(tables.Table):
         fields = ["user.name", "user.email", "status", "valid"]
         empty_text = "No Mentor Application available"
         order_by = "-submission_date"
+        row_attrs = application_row_attrs("mentor_detail")
 
 
 class SponsorFilter(django_filters.FilterSet):
@@ -301,6 +336,9 @@ class SponsorListTable(SponsorListTableWithNoAction):
         verbose_name="Actions",
         orderable=False,
     )
+
+    class Meta(SponsorListTableWithNoAction.Meta):
+        row_attrs = application_row_attrs("sponsor_detail")
 
 
 class SponsorUserFilter(django_filters.FilterSet):

@@ -4,135 +4,224 @@
 {% load static %}
 {% block head_title %}{% if vote %}Review applications{% else %}{{ app.user.name }}'s application{% endif %}
 {% endblock %}
+{% block cols-panel %}col-md-12 application-review{% endblock %}
+{% block section_tabs_class %}{% if vote %}application-review-layout{% endif %}{% endblock %}
+{% block panel_body_class %}{% if vote %}application-voting-layout{% else %}application-detail-layout{% endif %}{% endblock %}
+{% block panel_heading %}
+    {% if not vote and back %}
+        <div class="application-detail-back">
+            <a href="{{ back }}" class="btn btn-default application-back-button">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span>Back</span>
+            </a>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block panel_back %}{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'lib/bars-square.css' %}">
-    <link rel="stylesheet" href="{% static 'css/vote.css' %}">
+    <link rel="stylesheet" href="{% static 'css/vote.css' %}?v=20261208-18">
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <style>
-        .icon-option {
-            padding: 15px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .icon-option:hover {
-            background-color: #f8f9fa;
-            border-color: #adb5bd;
-        }
-        .icon-option.active {
-            background-color: #fff3cd;
-            border-color: #ffc107;
-        }
-        .icon-option i {
-            color: #6c757d;
-        }
-        .icon-option.active i {
-            color: #ffc107;
-        }
-    </style>
+    <script src="{% static 'js/application_submission_time.js' %}?v=20261208-2" defer></script>
 {% endblock %}
 {% block panel %}
     {% if app %}
-        <div class="col-md-8 margin-right">
-            <h2>{% if vote %}Review applications{% else %}{{ app.user.name }}'s application{% endif %}
-                {% if vote %}
-                <span style="font-size:18px">
-                    ({{ apps_left_to_vote }} left)
-                </span>
-                {% endif %}
-            </h2>
-            <a target="_blank" style="color:black; text-decoration: none;" class="pull-right fa-solid fa-link"
-                href="{% url 'app_detail' app.uuid_str %}">
-            </a>
-
-            <dl class="dl-horizontal">
-                <dt>
-                <h3>Personal</h3>
-                </dt>
-                <dd></dd>
-                {% include 'include/field.html' with desc='Votes' value=app.vote_set.count %}
-                {% include 'include/field.html' with desc='Lenny face' value=app.lennyface %}
-                {% include 'include/field.html' with desc='Name' value=app.user.name %}
-                {% include 'include/field.html' with desc='Submitted' value=app.submission_date|naturaltime %}
-                {% include 'include/field.html' with desc='Country' value=app.origin_country %}
-                {% if not vote %}
-                    {% include 'include/field.html' with desc='Status' value=app.get_status_display %}
-                    {% include 'include/field.html' with desc='Email' value=app.user.email %}
-                    {% include 'include/field.html' with desc='Travel reimbursement?' value=app.reimb|yesno:'Yes,No,Maybe' %}
-                    {% include 'include/field.html' with desc='Money needed' value=app.reimb_amount %}
-                    {% include 'include/field.html' with desc='Origin' value=app.origin %}
-                {% endif %}
-                {% include 'include/field.html' with desc='Under age (-18)' value=app.under_age|yesno:'Yes,No,Maybe' %}
-                {% if app.resume %}
-                    <dt>Resume</dt>
-                    <dd>
-                        <a href="{% url 'app_resume' app.uuid %}" target="_blank">{{ app.resume.name }}</a>
-                        {% if app.cv_flagged %}
-                            <p class="text-danger" style="margin-top:5px;">CV already flagged for review</p>
-                        {% else %}
-                            <form action="" method="post" style="margin-top:8px;">
-                                {% csrf_token %}
-                                <input type="hidden" name="app_id" value="{{ app.pk }}"/>
-                                <button name="set_flagged_cv" class="btn btn-warning btn-sm btn-block" value="set_flagged_cv"
-                                        onclick="return confirm('Are you sure you want set this application as Flagged?')">
-                                    Flag CV for Review
-                                </button>
-                            </form>
-                        {% endif %}
-                    </dd>
-
-                {% endif %}
-                <hr>
-                <dt>
-                <h3>Academic</h3>
-                </dt>
-                <dd></dd>
-                {% include 'include/field.html' with desc='University' value=app.university %}
-                {% include 'include/field.html' with desc='Graduation' value=app.graduation_year %}
-                {% include 'include/field.html' with desc='Degree' value=app.degree %}
-                <hr>
-                <dt>
-                <h3>Background</h3>
-                </dt>
-                <dd></dd>
-                {% include 'include/field.html' with desc='First time' value=app.first_timer|yesno:'Yes,No,Maybe' %}
-                {% include 'include/field.html' with desc='Why excited?' showlength="true" value=app.description %}
-                {% include 'include/field.html' with desc='Projects' showlength="true" value=app.projects %}
-                {% include 'include/field.html' with desc='Team mates' value=app.teammates %}
-                {% include 'include/field.html' with desc='Excited about' value=app.excited %}
-                {% if request.user.has_dubious_access  and app.is_dubious %}
+        <div class="col-md-8 margin-right application-content-column">
+            {% if not vote %}
+                <div class="application-detail-header">
+                    <div class="application-heading">
+                        <div class="application-heading-copy">
+                            <h2 class="application-applicant-name">{{ app.user.name }}</h2>
+                            <div class="application-detail-meta-row">
+                                <section class="application-overview" aria-label="Application status and votes">
+                                    <div class="application-overview-item">
+                                        <span class="application-overview-label">Status</span>
+                                        <span class="application-overview-value">{{ app.get_status_display }}</span>
+                                    </div>
+                                    <div class="application-overview-item application-overview-item--votes">
+                                        <span class="application-overview-label">Votes</span>
+                                        <span class="application-overview-value">{{ app.vote_set.count }}</span>
+                                    </div>
+                                </section>
+                                {% include 'include/application_submitted_at.html' with submitted_at=app.submission_date %}
+                            </div>
+                        </div>
+                        <a class="application-full-link application-detail-link" href="{% url 'app_detail' app.uuid_str %}" target="_blank" rel="noopener noreferrer" aria-label="Open full application">
+                            <i class="fa-solid fa-link" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="application-heading">
+                    <div class="application-heading-copy">
+                        <h2 class="application-applicant-name">{{ app.user.name }}</h2>
+                        {% include 'include/application_submitted_at.html' with submitted_at=app.submission_date %}
+                    </div>
+                    <a class="application-full-link" href="{% url 'app_detail' app.uuid_str %}" target="_blank" rel="noopener noreferrer" aria-label="Open full application">
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        <span>Full application</span>
+                    </a>
+                </div>
+            {% endif %}
+            {% if vote %}
+                <dl class="application-fields">
+                    {% include 'include/field.html' with desc='Votes' value=app.vote_set.count inline_field=True %}
+                    {% include 'include/field.html' with desc='Lenny face' value=app.lennyface inline_field=True %}
+                    {% include 'include/field.html' with desc='Country' value=app.origin_country inline_field=True %}
+                    {% include 'include/field.html' with desc='Under age (-18)' value=app.under_age|yesno:'Yes,No,Maybe' inline_field=True %}
+                    {% if app.resume %}
+                        <dt class="application-resume-label">Resume</dt>
+                        <dd class="application-resume">
+                            <div class="application-detail-resume-card">
+                                <div class="application-detail-resume-info">
+                                    <span class="application-detail-resume-icon" aria-hidden="true">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </span>
+                                    <div>
+                                        <h4>Resume / CV</h4>
+                                        {% if app.cv_flagged %}
+                                            <span class="application-detail-resume-status">Flagged for review</span>
+                                        {% else %}
+                                            <p>Applicant's uploaded resume</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="application-detail-resume-actions" role="group" aria-label="Resume actions">
+                                    <a class="application-detail-resume-open" href="{% url 'app_resume' app.uuid %}" target="_blank" rel="noopener noreferrer">
+                                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                                        <span>Open CV</span>
+                                    </a>
+                                    {% if not app.cv_flagged %}
+                                        <form action="" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="app_id" value="{{ app.pk }}"/>
+                                            <button name="set_flagged_cv" class="application-detail-resume-flag" value="set_flagged_cv"
+                                                    onclick="return confirm('Flag this CV for review?')">
+                                                Flag for review
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </dd>
+                    {% endif %}
                     <hr>
-                    <dt>
-                    <h3>Dubious info</h3>
-                    </dt>
+                    <dt><h3>Academic</h3></dt>
                     <dd></dd>
-                    {% include 'include/field.html' with desc='Sent to dubious by' value=app.dubioused_by %}
-
-                    {% if app.dubious_type == 'OK' %}
-                        {% include 'include/field.html' with desc='Dubious reason' value='No reason selected' %}
-                    {% elif app.dubious_type == 'INVALID_CV' %}
-                        {% include 'include/field.html' with desc='Dubious reason' value='Invalid CV' %}
-                    {% elif app.dubious_type == 'LATE_GRAD' %}
-                        {% include 'include/field.html' with desc='Dubious reason' value='Wrong Graduation Date' %}
-                    {% elif app.dubious_type == 'NOT_STUDENT' %}
-                        {% include 'include/field.html' with desc='Dubious reason' value='Not a Student' %}
-                    {% elif app.dubious_type == 'INVALID_SCHOOL' %}
-                        {% include 'include/field.html' with desc='Dubious reason' value='Invalid School' %}
-                    {% elif app.dubious_type == 'OTHER' %}
-                        {% include 'include/field.html' with desc='Dubious reason' value='Other' %}
+                    {% include 'include/field.html' with desc='University' value=app.university inline_field=True %}
+                    {% include 'include/field.html' with desc='Graduation' value=app.graduation_year inline_field=True %}
+                    {% include 'include/field.html' with desc='Degree' value=app.degree inline_field=True %}
+                    <hr>
+                    <dt><h3>Background</h3></dt>
+                    <dd></dd>
+                    {% include 'include/field.html' with desc='First time' value=app.first_timer|yesno:'Yes,No,Maybe' inline_field=True %}
+                    {% include 'include/field.html' with desc='Why excited?' showlength="true" value=app.description %}
+                    {% include 'include/field.html' with desc='Projects' showlength="true" value=app.projects %}
+                    {% include 'include/field.html' with desc='Team mates' value=app.teammates %}
+                    {% include 'include/field.html' with desc='Excited about' value=app.excited %}
+                    {% if request.user.has_dubious_access and app.is_dubious %}
+                        <hr>
+                        <dt><h3>Dubious info</h3></dt>
+                        <dd></dd>
+                        {% include 'include/field.html' with desc='Sent to dubious by' value=app.dubioused_by %}
+                        {% if app.dubious_type == 'OK' %}
+                            {% include 'include/field.html' with desc='Dubious reason' value='No reason selected' %}
+                        {% elif app.dubious_type == 'INVALID_CV' %}
+                            {% include 'include/field.html' with desc='Dubious reason' value='Invalid CV' %}
+                        {% elif app.dubious_type == 'LATE_GRAD' %}
+                            {% include 'include/field.html' with desc='Dubious reason' value='Wrong Graduation Date' %}
+                        {% elif app.dubious_type == 'NOT_STUDENT' %}
+                            {% include 'include/field.html' with desc='Dubious reason' value='Not a Student' %}
+                        {% elif app.dubious_type == 'INVALID_SCHOOL' %}
+                            {% include 'include/field.html' with desc='Dubious reason' value='Invalid School' %}
+                        {% elif app.dubious_type == 'OTHER' %}
+                            {% include 'include/field.html' with desc='Dubious reason' value='Other' %}
+                        {% endif %}
+                        {% if app.dubious_comment %}
+                            {% include 'include/field.html' with desc='Dubious Comment' value=app.dubious_comment %}
+                        {% endif %}
+                        {% include 'include/field.html' with desc='Contacted' value=app.contacted|yesno:'Yes,No,Maybe' %}
+                        {% include 'include/field.html' with desc='Contacted by' value=app.contacted_by %}
+                    {% endif %}
+                </dl>
+            {% else %}
+                <div class="application-detail-fields">
+                    <h3 class="application-section-heading">Personal</h3>
+                    {% include 'include/application_detail_field.html' with desc='Lenny face' value=app.lennyface %}
+                    {% include 'include/application_detail_field.html' with desc='Country' value=app.origin_country %}
+                    {% include 'include/application_detail_field.html' with desc='Email' value=app.user.email %}
+                    {% include 'include/application_detail_field.html' with desc='Travel reimbursement?' value=app.reimb|yesno:'Yes,No,Maybe' %}
+                    {% include 'include/application_detail_field.html' with desc='Money needed' value=app.reimb_amount %}
+                    {% include 'include/application_detail_field.html' with desc='Origin' value=app.origin %}
+                    {% include 'include/application_detail_field.html' with desc='Under age (-18)' value=app.under_age|yesno:'Yes,No,Maybe' %}
+                    {% if app.resume %}
+                        <div class="application-detail-resume-card">
+                            <div class="application-detail-resume-info">
+                                <span class="application-detail-resume-icon" aria-hidden="true">
+                                    <i class="fas fa-file-pdf"></i>
+                                </span>
+                                <div>
+                                    <h4>Resume / CV</h4>
+                                    {% if app.cv_flagged %}
+                                        <span class="application-detail-resume-status">Flagged for review</span>
+                                    {% else %}
+                                        <p>Applicant's uploaded resume</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="application-detail-resume-actions" role="group" aria-label="Resume actions">
+                                <a class="application-detail-resume-open" href="{% url 'app_resume' app.uuid %}" target="_blank" rel="noopener noreferrer">
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                                    <span>Open CV</span>
+                                </a>
+                                {% if not app.cv_flagged %}
+                                    <form action="" method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="app_id" value="{{ app.pk }}"/>
+                                        <button name="set_flagged_cv" class="application-detail-resume-flag" value="set_flagged_cv"
+                                                onclick="return confirm('Flag this CV for review?')">
+                                            Flag for review
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
                     {% endif %}
 
-                    {% if app.dubious_comment %}
-                        {% include 'include/field.html' with desc='Dubious Comment' value=app.dubious_comment %}
-                    {% endif %}
+                    <h3 class="application-section-heading">Academic</h3>
+                    {% include 'include/application_detail_field.html' with desc='University' value=app.university %}
+                    {% include 'include/application_detail_field.html' with desc='Graduation' value=app.graduation_year %}
+                    {% include 'include/application_detail_field.html' with desc='Degree' value=app.degree %}
 
-                    <br>
-                    {% include 'include/field.html' with desc='Contacted' value=app.contacted|yesno:'Yes,No,Maybe' %}
-                    {% include 'include/field.html' with desc='Contacted by' value=app.contacted_by %}
-                {% endif %}
-            </dl>
+                    <h3 class="application-section-heading">Background</h3>
+                    {% include 'include/application_detail_field.html' with desc='First time' value=app.first_timer|yesno:'Yes,No,Maybe' %}
+                    {% include 'include/application_detail_field.html' with desc='Why excited?' showlength="true" value=app.description answer_field=True %}
+                    {% include 'include/application_detail_field.html' with desc='Projects' showlength="true" value=app.projects answer_field=True %}
+                    {% include 'include/application_detail_field.html' with desc='Team mates' value=app.teammates %}
+                    {% include 'include/application_detail_field.html' with desc='Excited about' value=app.excited answer_field=True %}
+                    {% if request.user.has_dubious_access and app.is_dubious %}
+                        <h3 class="application-section-heading">Dubious info</h3>
+                        {% include 'include/application_detail_field.html' with desc='Sent to dubious by' value=app.dubioused_by %}
+                        {% if app.dubious_type == 'OK' %}
+                            {% include 'include/application_detail_field.html' with desc='Dubious reason' value='No reason selected' %}
+                        {% elif app.dubious_type == 'INVALID_CV' %}
+                            {% include 'include/application_detail_field.html' with desc='Dubious reason' value='Invalid CV' %}
+                        {% elif app.dubious_type == 'LATE_GRAD' %}
+                            {% include 'include/application_detail_field.html' with desc='Dubious reason' value='Wrong Graduation Date' %}
+                        {% elif app.dubious_type == 'NOT_STUDENT' %}
+                            {% include 'include/application_detail_field.html' with desc='Dubious reason' value='Not a Student' %}
+                        {% elif app.dubious_type == 'INVALID_SCHOOL' %}
+                            {% include 'include/application_detail_field.html' with desc='Dubious reason' value='Invalid School' %}
+                        {% elif app.dubious_type == 'OTHER' %}
+                            {% include 'include/application_detail_field.html' with desc='Dubious reason' value='Other' %}
+                        {% endif %}
+                        {% include 'include/application_detail_field.html' with desc='Dubious comment' value=app.dubious_comment %}
+                        {% include 'include/application_detail_field.html' with desc='Contacted' value=app.contacted|yesno:'Yes,No,Maybe' %}
+                        {% include 'include/application_detail_field.html' with desc='Contacted by' value=app.contacted_by %}
+                    {% endif %}
+                </div>
+            {% endif %}
             {% if not vote and teammates %}
                 <h3>Teammates</h3>
                 <ul>
@@ -151,34 +240,46 @@
             {% endif %}
 
             {% if app.github or app.linkedin or app.site or app.devpost %}
-                <h4 class="text-center">Social</h4>
-
-                <p class="text-center">
+                <div class="application-social-links" aria-label="Applicant links">
                     {% if app.github %}
-                        <a title="GitHub Link" target="_blank" href="{{ app.github }}" class="icon fa-brands fa-github"></a>
-                    {% endif %}
-                    {% if app.linkedin %}
-                        <a title="LinkedIn Link" target="_blank" href="{{ app.linkedin }}" class="icon fa-brands fa-linkedin"></a>
-                    {% endif %}
-                    {% if app.site %}
-                        <a title="Personal Site Link" target="_blank" href="{{ app.site }}" class="icon fa-solid fa-globe"></a>
-                    {% endif %}
-                    {% if app.devpost %}
-                        <a title="Devpost Link" target="_blank" href="{{ app.devpost }}" class="icon">
-                            <img alt="devpost logo" class="icon" src="{% static 'img/devpost.svg' %}"/>
+                        <a href="{{ app.github }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-github" aria-hidden="true"></i>
+                            <span>GitHub</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
                         </a>
                     {% endif %}
-                </p>
+                    {% if app.linkedin %}
+                        <a href="{{ app.linkedin }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+                            <span>LinkedIn</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    {% if app.site %}
+                        <a href="{{ app.site }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                            <span>Personal website</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    {% if app.devpost %}
+                        <a href="{{ app.devpost }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                            <img alt="" src="{% static 'img/devpost.svg' %}"/>
+                            <span>Devpost</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                </div>
             {% endif %}
 
         </div>
 
 
-        <div class="col-md-4 margin-left">
+        <div class="{% if vote %}application-comments-column{% else %}col-md-4 margin-left application-comments-column{% endif %}">
             <h3>Comments</h3>
             <hr>
             {% for comment in comments %}
-                <h4>{{ comment.text }}</h4>
+                <p class="application-comment-text">{{ comment.text }}</p>
 
                 <p style="color:gray;">by <span title="{{ comment.author.get_full_name }}">{{ comment.author.email }}</span>
                     <small class="pull-right">{{ comment.created_at|timesince }} ago</small>
@@ -216,8 +317,12 @@
                     const iconOptions = document.querySelectorAll('.icon-option');
                     iconOptions.forEach(option => {
                         option.addEventListener('click', function() {
-                            iconOptions.forEach(opt => opt.classList.remove('active'));
+                            iconOptions.forEach(opt => {
+                                opt.classList.remove('active');
+                                opt.setAttribute('aria-pressed', 'false');
+                            });
                             this.classList.add('active');
+                            this.setAttribute('aria-pressed', 'true');
                             const value = this.getAttribute('data-value');
                             document.getElementById('dubiousType').value = value;
                         });
@@ -249,11 +354,11 @@
 
 {% block out_panel %}
     {% if vote and app %}
-        <div class="panel-body" style="padding: 0px">
+        <div class="panel-body application-vote-panel" style="padding: 0px">
 
-            <form action="" method="post">
+            <form action="" method="post" class="application-vote-form">
                 {% csrf_token %}
-                <div class="col-md-8">
+                <div class="application-score">
                     <input type="hidden" name="app_id" value="{{ app.pk }}"/>
                     <h4 class="text-center">Score</h4>
                     <dl class="dl-horizontal">
@@ -263,32 +368,62 @@
                         <dd>{% include 'include/number10.html' with name='pers_rat' %}</dd>
                     </dl>
                 </div>
-                <button name="send" class="btn btn-success btn-block" value="send">Send vote</button>
-                <button name="skip" class="btn btn-default btn-block" value="skip">Skip
-                    application
-                </button>
-                {% if h_dubious_enabled %}
-                    <button type="button" class="btn btn-warning btn-block" data-toggle="modal" data-target="#dubiousModal">
-                        Dubious Application
-                    </button>
-                {% endif %}
+                <div class="application-vote-actions">
+                    <button name="send" class="btn btn-success btn-block" value="send">Send vote</button>
+                    <button name="skip" class="btn btn-default btn-block" value="skip">Skip application</button>
+                    {% if h_dubious_enabled or h_blacklist_enabled %}
+                        <details class="application-options">
+                            <summary class="application-options-toggle">
+                                <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                                <span>Options</span>
+                            </summary>
+                            <div class="application-options-menu">
+                                {% if h_dubious_enabled %}
+                                    <button type="button" class="btn btn-warning btn-block" data-toggle="modal" data-target="#dubiousModal">
+                                        Dubious Application
+                                    </button>
+                                {% endif %}
+                                {% if h_blacklist_enabled %}
+                                    <button type="button" class="btn btn-danger btn-block" data-toggle="modal" data-target="#blacklistModal">
+                                        Blacklist Application
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </details>
+                    {% endif %}
+                </div>
                 {% if h_blacklist_enabled %}
-                    <button name="set_blacklist" class="btn btn-danger btn-block" value="set_blacklist"
-                            onclick="return confirm('Are you sure you want set this application as Blacklist?')">
-                        Blacklist Application
-                    </button>
+                    <div class="modal fade blacklist-confirm-modal" id="blacklistModal" tabindex="-1" role="dialog" aria-labelledby="blacklistModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="blacklistModalLabel">Blacklist application?</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    This application will be marked for blacklist review. Are you sure you want to continue?
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button type="submit" name="set_blacklist" class="btn btn-danger" value="set_blacklist">Blacklist application</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 {% endif %}
 
             </form>
 
             {% if h_dubious_enabled %}
-                <div class="modal fade" id="dubiousModal" tabindex="-1" role="dialog" aria-labelledby="dubiousModalLabel" aria-hidden="true">
+                <div class="modal fade dubious-type-modal" id="dubiousModal" tabindex="-1" role="dialog" aria-labelledby="dubiousModalLabel" aria-hidden="true">
                     <div class="modal-dialog" role="document">
                         <div class="modal-content">
                             <form action="" method="post">
                                 {% csrf_token %}
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="dubiousModalLabel">Select Dubious Type</h5>
+                                    <h5 class="modal-title" id="dubiousModalLabel">Flag as dubious</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
@@ -297,45 +432,35 @@
                                     <input type="hidden" name="app_id" value="{{ app.pk }}"/>
                                     <input type="hidden" name="set_dubious" value="true">
                                     <div class="form-group">
-                                        <label>Why is this application dubious?</label>
-                                        <div class="icon-options-container text-center mb-3">
-                                            <div class="row">
-                                                <div class="col-3 mb-3">
-                                                    <div class="icon-option" data-value="INVALID_CV">
-                                                        <i class="fas fa-file-alt fa-2x mb-2"></i>
-                                                        <div>Invalid CV</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="icon-option" data-value="LATE_GRAD">
-                                                        <i class="fas fa-graduation-cap fa-2x mb-2"></i>
-                                                        <div>Wrong Graduation</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="icon-option" data-value="NOT_STUDENT">
-                                                        <i class="fas fa-briefcase fa-2x mb-2"></i>
-                                                        <div>Not a Student</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="icon-option" data-value="INVALID_SCHOOL">
-                                                        <i class="fas fa-school fa-2x mb-2"></i>
-                                                        <div>Invalid School</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="icon-option" data-value="OTHER">
-                                                        <i class="fas fa-question fa-2x mb-2"></i>
-                                                        <div>Other</div>
-                                                    </div>
-                                                </div>
+                                        <label class="dubious-choice-label">Why is this application dubious?</label>
+                                        <div class="icon-options-container">
+                                            <div class="icon-options-grid">
+                                                <button type="button" class="icon-option" data-value="INVALID_CV" aria-pressed="false">
+                                                    <i class="fas fa-file-alt" aria-hidden="true"></i>
+                                                    <span>Invalid CV</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="LATE_GRAD" aria-pressed="false">
+                                                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                                    <span>Wrong graduation</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="NOT_STUDENT" aria-pressed="false">
+                                                    <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                                    <span>Not a student</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="INVALID_SCHOOL" aria-pressed="false">
+                                                    <i class="fas fa-school" aria-hidden="true"></i>
+                                                    <span>Invalid school</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="OTHER" aria-pressed="false">
+                                                    <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+                                                    <span>Other</span>
+                                                </button>
                                             </div>
                                         </div>
                                         <input type="hidden" id="dubiousType" name="dubious_type" required>
-                                        
-                                        <label for="commentBox">Add a comment on why it's dubious</label>
-                                        <textarea id="commentBox" name="dubious_comment_text" class="form-control" placeholder="Write a comment..." rows="3" maxlength="500"></textarea>
+
+                                        <label class="dubious-choice-label" for="commentBox">Add a comment <span>(optional)</span></label>
+                                        <textarea id="commentBox" name="dubious_comment_text" class="form-control" placeholder="Add context to help reviewers..." rows="3" maxlength="500"></textarea>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
@@ -349,7 +474,12 @@
             {% endif %}
     {% elif app and user.is_director %}
         <div class="panel-footer">
-
+            <details class="application-options">
+                <summary class="application-options-toggle">
+                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    <span>Options</span>
+                </summary>
+                <div class="application-options-menu">
             {% if app.is_blacklisted %}
                 <form action="" method="post">
                     {% csrf_token %}
@@ -377,56 +507,46 @@
                             Wait list
                         </button>
                         {% if h_dubious_enabled %}
-                            <div class="modal fade" id="dubiousModal" tabindex="-1" role="dialog" aria-labelledby="dubiousModalLabel" aria-hidden="true">
+                            <div class="modal fade dubious-type-modal" id="dubiousModal" tabindex="-1" role="dialog" aria-labelledby="dubiousModalLabel" aria-hidden="true">
                                 <div class="modal-dialog" role="document">
                                     <div class="modal-content">
                                         <div class="modal-header">
-                                            <h5 class="modal-title" id="dubiousModalLabel">Select Dubious Type</h5>
+                                            <h5 class="modal-title" id="dubiousModalLabel">Flag as dubious</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                 <span aria-hidden="true">&times;</span>
                                             </button>
                                         </div>
                                         <div class="modal-body">
                                             <div class="form-group">
-                                                <label>Why is this application dubious?</label>
-                                                <div class="icon-options-container text-center mb-3">
-                                                    <div class="row">
-                                                        <div class="col-3 mb-3">
-                                                            <div class="icon-option" data-value="INVALID_CV">
-                                                                <i class="fas fa-file-alt fa-2x mb-2"></i>
-                                                                <div>Invalid CV</div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3 mb-3">
-                                                            <div class="icon-option" data-value="LATE_GRAD">
-                                                                <i class="fas fa-graduation-cap fa-2x mb-2"></i>
-                                                                <div>Wrong Graduation</div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="icon-option" data-value="NOT_STUDENT">
-                                                                <i class="fas fa-briefcase fa-2x mb-2"></i>
-                                                                <div>Not a Student</div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="icon-option" data-value="INVALID_SCHOOL">
-                                                                <i class="fas fa-school fa-2x mb-2"></i>
-                                                                <div>Invalid School</div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="icon-option" data-value="OTHER">
-                                                                <i class="fas fa-question fa-2x mb-2"></i>
-                                                                <div>Other</div>
-                                                            </div>
-                                                        </div>
+                                                <label class="dubious-choice-label">Why is this application dubious?</label>
+                                                <div class="icon-options-container">
+                                                    <div class="icon-options-grid">
+                                                        <button type="button" class="icon-option" data-value="INVALID_CV" aria-pressed="false">
+                                                            <i class="fas fa-file-alt" aria-hidden="true"></i>
+                                                            <span>Invalid CV</span>
+                                                        </button>
+                                                        <button type="button" class="icon-option" data-value="LATE_GRAD" aria-pressed="false">
+                                                            <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                                            <span>Wrong graduation</span>
+                                                        </button>
+                                                        <button type="button" class="icon-option" data-value="NOT_STUDENT" aria-pressed="false">
+                                                            <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                                            <span>Not a student</span>
+                                                        </button>
+                                                        <button type="button" class="icon-option" data-value="INVALID_SCHOOL" aria-pressed="false">
+                                                            <i class="fas fa-school" aria-hidden="true"></i>
+                                                            <span>Invalid school</span>
+                                                        </button>
+                                                        <button type="button" class="icon-option" data-value="OTHER" aria-pressed="false">
+                                                            <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+                                                            <span>Other</span>
+                                                        </button>
                                                     </div>
                                                 </div>
                                                 <input type="hidden" id="dubiousType" name="dubious_type" required>
-                                                
-                                                <label for="commentBox">Add a comment on why it's dubious</label>
-                                                <textarea id="commentBox" name="dubious_comment" class="form-control" placeholder="Write a comment..." rows="3" maxlength="500"></textarea>
+
+                                                <label class="dubious-choice-label" for="commentBox">Add a comment <span>(optional)</span></label>
+                                                <textarea id="commentBox" name="dubious_comment" class="form-control" placeholder="Add context to help reviewers..." rows="3" maxlength="500"></textarea>
                                             </div>
                                         </div>
                                         <div class="modal-footer">
@@ -445,10 +565,28 @@
                             <input type="hidden" name="dubious_comment_text" id="commentTextInput">
                         {% endif %}
                         {% if h_blacklist_enabled %}
-                            <button name="set_blacklist" class="btn btn-warning btn-block" value="set_blacklist"
-                                    onclick="return confirm('Are you sure you want set this application as Blacklist?')">
+                            <button type="button" class="btn btn-warning btn-block" data-toggle="modal" data-target="#blacklistModal">
                                 Blacklist Application
                             </button>
+                            <div class="modal fade blacklist-confirm-modal" id="blacklistModal" tabindex="-1" role="dialog" aria-labelledby="blacklistModalLabel" aria-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="blacklistModalLabel">Blacklist application?</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            This application will be marked for blacklist review. Are you sure you want to continue?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                            <button type="submit" name="set_blacklist" class="btn btn-danger" value="set_blacklist">Blacklist application</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         {% endif %}
                     {% endif %}
                     {% if app.can_be_invited %}
@@ -484,10 +622,17 @@
                     {% endif %}
                 </form>
             {% endif %}
+                </div>
+            </details>
         </div>
     {% elif app and app.is_dubious and user.can_review_dubious and not user.is_director and h_dubious_enabled %}
         <div class="panel-footer">
-
+            <details class="application-options">
+                <summary class="application-options-toggle">
+                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    <span>Options</span>
+                </summary>
+                <div class="application-options-menu">
             <form action="" method="post">
                 {% csrf_token %}
                 <input type="hidden" name="app_id" value="{{ app.pk }}"/>
@@ -508,10 +653,17 @@
                 {% endif %}
 
             </form>
+                </div>
+            </details>
         </div>
     {% elif app and app.is_blacklisted and user.can_review_blacklist and not user.is_director and h_blacklist_enabled %}
         <div class="panel-footer">
-
+            <details class="application-options">
+                <summary class="application-options-toggle">
+                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    <span>Options</span>
+                </summary>
+                <div class="application-options-menu">
             <form action="" method="post">
                 {% csrf_token %}
                 <input type="hidden" name="app_id" value="{{ app.pk }}"/>
@@ -529,6 +681,8 @@
                     blacklisted
                 </button>
             </form>
+                </div>
+            </details>
         </div>
     {% else%}
         <div class="panel-footer">
@@ -536,56 +690,46 @@
                 {% csrf_token %}
                 <input type="hidden" name="app_id" value="{{ app.pk }}"/>
                 {% if user.can_review_dubious and app.is_pending%}
-                    <div class="modal fade" id="dubiousModal" tabindex="-1" role="dialog" aria-labelledby="dubiousModalLabel" aria-hidden="true">
+                    <div class="modal fade dubious-type-modal" id="dubiousModal" tabindex="-1" role="dialog" aria-labelledby="dubiousModalLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="dubiousModalLabel">Select Dubious Type</h5>
+                                    <h5 class="modal-title" id="dubiousModalLabel">Flag as dubious</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                 </div>
                                 <div class="modal-body">
                                     <div class="form-group">
-                                        <label>Why is this application dubious?</label>
-                                        <div class="icon-options-container text-center mb-3">
-                                            <div class="row">
-                                                <div class="col-3 mb-3">
-                                                    <div class="icon-option" data-value="INVALID_CV">
-                                                        <i class="fas fa-file-alt fa-2x mb-2"></i>
-                                                        <div>Invalid CV</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="icon-option" data-value="LATE_GRAD">
-                                                        <i class="fas fa-graduation-cap fa-2x mb-2"></i>
-                                                        <div>Wrong Graduation</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="icon-option" data-value="NOT_STUDENT">
-                                                        <i class="fas fa-briefcase fa-2x mb-2"></i>
-                                                        <div>Not a Student</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="icon-option" data-value="INVALID_SCHOOL">
-                                                        <i class="fas fa-school fa-2x mb-2"></i>
-                                                        <div>Invalid School</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="icon-option" data-value="OTHER">
-                                                        <i class="fas fa-question fa-2x mb-2"></i>
-                                                        <div>Other</div>
-                                                    </div>
-                                                </div>
+                                        <label class="dubious-choice-label">Why is this application dubious?</label>
+                                        <div class="icon-options-container">
+                                            <div class="icon-options-grid">
+                                                <button type="button" class="icon-option" data-value="INVALID_CV" aria-pressed="false">
+                                                    <i class="fas fa-file-alt" aria-hidden="true"></i>
+                                                    <span>Invalid CV</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="LATE_GRAD" aria-pressed="false">
+                                                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                                    <span>Wrong graduation</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="NOT_STUDENT" aria-pressed="false">
+                                                    <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                                    <span>Not a student</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="INVALID_SCHOOL" aria-pressed="false">
+                                                    <i class="fas fa-school" aria-hidden="true"></i>
+                                                    <span>Invalid school</span>
+                                                </button>
+                                                <button type="button" class="icon-option" data-value="OTHER" aria-pressed="false">
+                                                    <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+                                                    <span>Other</span>
+                                                </button>
                                             </div>
                                         </div>
                                         <input type="hidden" id="dubiousType" name="dubious_type" required>
-                                        
-                                        <label for="commentBox">Add a comment on why it's dubious</label>
-                                        <textarea id="commentBox" name="dubious_comment" class="form-control" placeholder="Write a comment..." rows="3" maxlength="500"></textarea>
+
+                                        <label class="dubious-choice-label" for="commentBox">Add a comment <span>(optional)</span></label>
+                                        <textarea id="commentBox" name="dubious_comment" class="form-control" placeholder="Add context to help reviewers..." rows="3" maxlength="500"></textarea>
                                     </div>
                                 </div>
                                 <div class="modal-footer">

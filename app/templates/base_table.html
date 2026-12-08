@@ -3,28 +3,64 @@
 {% load django_tables2 %}
 {% load bootstrap3 %}
 {% load static %}
+{% block panel_body_class %}table-list-layout{% endblock %}
 {% block panel %}
 
     {% if filter %}
-        <style>
-            #id_status > div, #id_contacted > div {
-                display: inline-block;
-                padding-right: 20px;
-                margin-bottom: 0;
-                margin-top: 0;
-                font-weight: 400;
-                vertical-align: middle;
-                cursor: pointer;
-            }
-        </style>
-        <form action="" method="get" class="form text-left filter">
-            {% if filter.form.bootstrap_field_info %}
-                {% include 'include/bootstrap_form.html' with form=filter.form %}
-            {% else %}
-                {% bootstrap_form filter.form %}
+        <form action="" method="get" class="form text-left table-filter-form">
+            <div class="table-search-row">
+                {% if filter.form.search %}
+                    <div class="table-search-field">
+                        {% bootstrap_field filter.form.search %}
+                        <button type="submit" class="btn table-search-submit" aria-label="Search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                {% endif %}
+
+                {% if filter.form.fields|length > 1 or not filter.form.search %}
+                    <button type="button" class="btn table-filter-toggle" aria-haspopup="dialog" aria-controls="table-filter-dialog">
+                        <span>Filters</span>
+                        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                        <span class="table-filter-count" aria-live="polite" hidden></span>
+                    </button>
+                {% endif %}
+            </div>
+
+            {% if filter.form.fields|length > 1 or not filter.form.search %}
+                <dialog class="table-filter-dialog" id="table-filter-dialog" aria-labelledby="table-filter-title">
+                    <div class="table-filter-dialog-header">
+                        <h2 id="table-filter-title">Filters</h2>
+                        <button type="button" class="table-filter-close" aria-label="Close filters">&times;</button>
+                    </div>
+                    <div class="table-filter-fields">
+                        {% for field in filter.form %}
+                            {% if field.name != "search" %}
+                                {% if field.name == "under_age" or field.name == "contacted" or field.name == "valid" %}
+                                    <fieldset class="form-group choice-switch-filter">
+                                        <legend class="control-label">{{ field.label }}</legend>
+                                        <div class="choice-filter-switch" role="radiogroup" aria-label="{{ field.label }}">
+                                            {% for value, label in field.field.choices %}
+                                                <label for="id_{{ field.name }}_option_{{ forloop.counter }}">
+                                                    <input id="id_{{ field.name }}_option_{{ forloop.counter }}" type="radio" name="{{ field.html_name }}" value="{{ value }}"{% if field.value|stringformat:"s" == value|stringformat:"s" or field.name == "under_age" and not field.value and not value or field.name == "valid" and not field.value and not value %} checked{% endif %}>
+                                                    <span>{{ label }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                        {% if field.errors %}<div class="help-block">{{ field.errors }}</div>{% endif %}
+                                    </fieldset>
+                                {% else %}
+                                    {% bootstrap_field field %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="table-filter-actions">
+                        <button type="submit" class="btn btn-info">Apply filters</button>
+                        <a href="?" class="btn btn-danger">Clear filters</a>
+                    </div>
+                </dialog>
             {% endif %}
-            <button type="submit" class="btn btn-info">Filter</button>
-        <a href="?" class="btn btn-danger">Clear Filters</a>
         </form>
     {% endif %}
     {% block extra_panel %}
@@ -43,5 +79,113 @@
         $('thead input[type=checkbox]').on('click', function () {
             $('tbody input[type=checkbox]').prop('checked', this.checked)
         });
+
+        (function () {
+            document.querySelectorAll(".table-list-layout input[name='search']").forEach(function (searchInput) {
+                searchInput.setAttribute("placeholder", "Search...");
+            });
+
+            var dialog = document.getElementById("table-filter-dialog");
+            var toggle = document.querySelector(".table-filter-toggle");
+            var close = dialog && dialog.querySelector(".table-filter-close");
+            var countBadge = toggle && toggle.querySelector(".table-filter-count");
+
+            document.querySelectorAll(".table-list-layout tbody tr[data-detail-url]").forEach(function (row) {
+                row.tabIndex = 0;
+                row.setAttribute("aria-label", "Open application details");
+
+                row.addEventListener("click", function (event) {
+                    if (event.target.closest("a, button, input, select, textarea, label, [contenteditable='true']")) {
+                        return;
+                    }
+
+                    window.location.href = row.dataset.detailUrl;
+                });
+
+                row.addEventListener("keydown", function (event) {
+                    if (event.target !== row || (event.key !== "Enter" && event.key !== " ")) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    window.location.href = row.dataset.detailUrl;
+                });
+            });
+
+            if (!dialog || !toggle || !close || !countBadge) {
+                return;
+            }
+
+            var appliedFilters = new URLSearchParams(window.location.search);
+            var changedFilters = Object.create(null);
+
+            function updateFilterCount(event) {
+                var count = 0;
+                var controls = dialog.querySelectorAll("input, select, textarea");
+
+                if (event && event.target.name) {
+                    changedFilters[event.target.name] = true;
+                }
+
+                controls.forEach(function (control) {
+                    if (control.disabled || !control.name) {
+                        return;
+                    }
+
+                    var values = appliedFilters.getAll(control.name).filter(Boolean);
+                    var changed = changedFilters[control.name] === true;
+
+                    if (!changed && values.length === 0) {
+                        return;
+                    }
+
+                    if (control.type === "checkbox" || control.type === "radio") {
+                        if (
+                            control.checked &&
+                            control.value &&
+                            (changed || values.includes(control.value))
+                        ) {
+                            count += 1;
+                        }
+                    } else if (
+                        control.value.trim() &&
+                        (changed || values.includes(control.value))
+                    ) {
+                        count += 1;
+                    }
+                });
+
+                countBadge.textContent = String(count);
+                countBadge.hidden = count === 0;
+                toggle.setAttribute(
+                    "aria-label",
+                    count ? "Filters, " + count + " selected" : "Filters"
+                );
+            }
+
+            dialog.addEventListener("change", updateFilterCount);
+            dialog.addEventListener("input", updateFilterCount);
+            updateFilterCount();
+
+            toggle.addEventListener("click", function () {
+                if (typeof dialog.showModal === "function") {
+                    dialog.showModal();
+                }
+            });
+
+            close.addEventListener("click", function () {
+                dialog.close();
+            });
+
+            dialog.addEventListener("click", function (event) {
+                if (event.target === dialog) {
+                    dialog.close();
+                }
+            });
+
+            dialog.addEventListener("close", function () {
+                toggle.focus();
+            });
+        })();
     </script>
 {% endblock %}

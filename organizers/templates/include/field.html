@@ -1,4 +1,11 @@
 {% if value %}
-    <dt>{{ desc }} {% if showlength %} ({{ value | length}}) {% endif %}</dt>
-    <dd>{{ value }}</dd>
+    {% if answer_field %}
+        <dt class="application-answer-label"><strong class="application-field-label">{{ desc }}{% if showlength %} ({{ value | length }} characters){% endif %}</strong></dt>
+        <dd class="application-answer-value">{{ value }}</dd>
+    {% elif inline_field %}
+        <dt class="application-inline-field"><strong class="application-field-label">{{ desc }}{% if showlength %} ({{ value | length}}){% endif %}:</strong> <span class="application-field-value">{{ value }}</span></dt>
+    {% else %}
+        <dt>{{ desc }}{% if showlength %} ({{ value | length}}){% endif %}</dt>
+        <dd>{{ value }}</dd>
+    {% endif %}
 {% endif %}

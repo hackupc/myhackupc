@@ -39,9 +39,11 @@
         <h1>Sign up as a Hacker</h1>
         <p class="lead">Application deadline:{% include 'include/deadline_countdown.html' %}</p>
         {% endif %}
-        {% if app_type == 'V' and h_app_volunteer_timeleft and not is_sposnor_form %}
+        {% if app_type == 'V' and not is_sposnor_form %}
         <h1>Sign up as a Volunteer</h1>
-        <p class="lead">Application deadline:{% include 'include/deadline_countdown.html' with timeleft=h_app_volunteer_timeleft %}</p>
+        {% if h_app_volunteer_timeleft %}
+            <p class="lead">Application deadline:{% include 'include/deadline_countdown.html' with timeleft=h_app_volunteer_timeleft %}</p>
+        {% endif %}
         {% endif %}
         {% if app_type == 'M' and h_app_mentor_timeleft and not is_sposnor_form %}
         <h1>Sign up as a Mentor</h1>

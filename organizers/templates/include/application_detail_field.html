@@ -1,0 +1,6 @@
+{% if value %}
+    <div class="application-detail-field-row{% if answer_field %} application-detail-field-row--answer{% endif %}">
+        <div class="application-detail-field-label">{{ desc }}{% if showlength %} ({{ value|length }} characters){% endif %}</div>
+        <div class="application-detail-field-value{% if answer_field %} application-detail-field-answer{% endif %}">{{ value }}</div>
+    </div>
+{% endif %}

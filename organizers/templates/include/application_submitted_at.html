@@ -1,0 +1,4 @@
+{% load humanize %}
+<p class="application-submitted-at" title="Submitted {{ submitted_at|naturaltime }}">
+    <span class="application-submitted-text"><span class="application-submitted-label">Submitted </span>{{ submitted_at|naturaltime }}</span>
+</p>

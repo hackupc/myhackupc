@@ -4,12 +4,210 @@
 {% load static %}
 {% block head_title %}{% if vote %}Review applications{% else %}{{ app.user.name }}'s application{% endif %}
 {% endblock %}
+{% block cols-panel %}{% if app.user.is_volunteer or app.user.is_mentor %}col-md-12 application-review{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block section_tabs_class %}{% if app.user.is_volunteer or app.user.is_mentor %}application-review-layout{% endif %}{% endblock %}
+{% block panel_body_class %}{% if app.user.is_volunteer %}application-detail-layout volunteer-application-layout{% elif app.user.is_mentor %}application-detail-layout mentor-application-layout{% endif %}{% endblock %}
+{% block panel_heading %}
+    {% if app.user.is_volunteer or app.user.is_mentor %}
+        {% if back %}
+            <div class="application-detail-back">
+                <a href="{{ back }}" class="btn btn-default application-back-button">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back</span>
+                </a>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+{% block panel_back %}
+    {% if app.user.is_sponsor %}{{ block.super }}{% endif %}
+{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'lib/bars-square.css' %}">
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/vote.css' %}?v=20261208-17">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    {% if app.user.is_volunteer or app.user.is_mentor %}
+        <script src="{% static 'js/application_submission_time.js' %}?v=20261208-2" defer></script>
+    {% endif %}
 {% endblock %}
 {% block panel %}
     {% if app %}
+        {% if app.user.is_volunteer or app.user.is_mentor %}
+            <div class="col-md-8 margin-right application-content-column">
+                <div class="application-heading">
+                    <div class="application-heading-copy">
+                        <h2 class="application-applicant-name">{{ app.user.name }}</h2>
+                        <div class="application-volunteer-submission">
+                            {% if app.user.is_mentor %}
+                                <span class="application-validation-status{% if app.valid %} is-valid{% else %} is-invalid{% endif %}">
+                                    {% if app.valid %}Valid{% else %}Invalid{% endif %}
+                                </span>
+                                <section class="application-overview" aria-label="Application status">
+                                    <div class="application-overview-item">
+                                        <span class="application-overview-label">Status</span>
+                                        <span class="application-overview-value">{{ app.get_status_display }}</span>
+                                    </div>
+                                </section>
+                                {% include 'include/application_submitted_at.html' with submitted_at=app.submission_date %}
+                            {% else %}
+                                <span class="application-validation-status{% if app.valid %} is-valid{% else %} is-invalid{% endif %}">
+                                    {% if app.valid %}Valid{% else %}Invalid{% endif %}
+                                </span>
+                                {% include 'include/application_submitted_at.html' with submitted_at=app.submission_date %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="application-volunteer-validation" aria-label="Application validation">
+                        {% if user.has_volunteer_access or app.user.is_mentor %}
+                            <form action="" method="post" class="application-detail-validation-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="app_id" value="{{ app.pk }}"/>
+                                <button name="change_valid" class="application-validation-action{% if app.valid %} is-invalidate{% else %} is-validate{% endif %}" value="valid">
+                                    {% if app.valid %}Invalidate{% else %}Validate{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="application-detail-fields">
+                    {% if app.user.is_volunteer %}
+                    <h3 class="application-section-heading">Personal</h3>
+                    {% include 'include/application_detail_field.html' with desc='Email' value=app.user.email %}
+                    {% include 'include/application_detail_field.html' with desc='Phone' value=app.phone_number %}
+                    {% include 'include/application_detail_field.html' with desc='Origin' value=app.origin %}
+                    {% include 'include/application_detail_field.html' with desc='Status' value=app.get_status_display %}
+                    {% include 'include/application_detail_field.html' with desc='Under age?' value=app.under_age|yesno:'Yes,No,Maybe' %}
+                    {% include 'include/application_detail_field.html' with desc='Studies and course/graduation' value=app.studies_and_course %}
+                    {% include 'include/application_detail_field.html' with desc='Gender' value=app.get_gender_display %}
+                    {% include 'include/application_detail_field.html' with desc='Other gender' value=app.other_gender %}
+                    {% include 'include/application_detail_field.html' with desc='In BCN Apr-May' value=app.lennyface|yesno:'Yes,No,Maybe' %}
+
+                    <h3 class="application-section-heading">Volunteering</h3>
+                    {% include 'include/application_detail_field.html' with desc='First time' value=app.first_time_volunteer|yesno:'Yes,No,Maybe' %}
+                    {% if not app.first_time_volunteer %}
+                        {% include 'include/application_detail_field.html' with desc='Other editions' value=app.which_hack %}
+                    {% endif %}
+                    {% include 'include/application_detail_field.html' with desc='Languages' value=app.languages %}
+                    {% include 'include/application_detail_field.html' with desc='Attendance' value=app.attendance %}
+                    {% include 'include/application_detail_field.html' with desc='Motivation' value=app.volunteer_motivation answer_field=True %}
+
+                    <h3 class="application-section-heading">Other questions</h3>
+                    {% include 'include/application_detail_field.html' with desc='Friends' value=app.friends answer_field=True %}
+                    {% include 'include/application_detail_field.html' with desc='Night shifts' value=app.night_shifts|yesno:'Yes,No,Maybe' %}
+                    {% include 'include/application_detail_field.html' with desc='T-shirt size' value=app.tshirt_size %}
+                    {% include 'include/application_detail_field.html' with desc='Dietary restrictions' value=app.diet %}
+                    {% include 'include/application_detail_field.html' with desc='Other diet' value=app.other_diet %}
+                    {% include 'include/application_detail_field.html' with desc='How you heard about us' value=app.hear_about_us %}
+                    {% include 'include/application_detail_field.html' with desc='Other (how you heard about us)' value=app.other_hear_about_us %}
+
+                    <h3 class="application-section-heading">Extra</h3>
+                    {% include 'include/application_detail_field.html' with desc='Favorite movie or series' value=app.fav_movie answer_field=True %}
+                    {% include 'include/application_detail_field.html' with desc='Quality' value=app.quality answer_field=True %}
+                    {% include 'include/application_detail_field.html' with desc='Weakness' value=app.weakness answer_field=True %}
+                    {% include 'include/application_detail_field.html' with desc='Cool skill/fun fact' value=app.cool_skill answer_field=True %}
+                    {% else %}
+                        <h3 class="application-section-heading">Personal</h3>
+                        {% include 'include/application_detail_field.html' with desc='Email' value=app.user.email %}
+                        {% include 'include/application_detail_field.html' with desc='Phone' value=app.phone_number %}
+                        {% include 'include/application_detail_field.html' with desc='Origin' value=app.origin %}
+                        {% include 'include/application_detail_field.html' with desc='Under age (-18)' value=app.under_age|yesno:'Yes,No,Maybe' %}
+
+                        <h3 class="application-section-heading">Mentor</h3>
+                        {% include 'include/application_detail_field.html' with desc='Study?' value=app.study_work|yesno:'Yes,No,Maybe' %}
+                        {% include 'include/application_detail_field.html' with desc='University' value=app.university %}
+                        {% include 'include/application_detail_field.html' with desc='Graduation' value=app.graduation_year %}
+                        {% include 'include/application_detail_field.html' with desc='Degree' value=app.degree %}
+                        {% include 'include/application_detail_field.html' with desc='Position' value=app.company %}
+                        {% include 'include/application_detail_field.html' with desc='First hack?' value=app.first_timer|yesno:'Yes,No,Maybe' %}
+                        {% include 'include/application_detail_field.html' with desc='Experienced mentor?' value=app.first_time_mentor|yesno:'Yes,No,Maybe' %}
+                        {% if app.first_time_mentor %}
+                            {% include 'include/application_detail_field.html' with desc='Which hackathons' value=app.which_hack %}
+                        {% endif %}
+                        {% include 'include/application_detail_field.html' with desc='Other events' value=app.participated answer_field=True %}
+                        {% include 'include/application_detail_field.html' with desc='Attendance' value=app.attendance %}
+                        {% include 'include/application_detail_field.html' with desc='Motivation' value=app.why_mentor answer_field=True %}
+
+                        <h3 class="application-section-heading">Experience</h3>
+                        {% include 'include/application_detail_field.html' with desc='Speaking languages' value=app.fluent %}
+                        {% include 'include/application_detail_field.html' with desc='Experienced languages' value=app.experience %}
+                        {% include 'include/application_detail_field.html' with desc='English level' value=app.english_level %}
+                        {% if app.resume %}
+                            <div class="application-detail-resume-card">
+                                <div class="application-detail-resume-info">
+                                    <span class="application-detail-resume-icon" aria-hidden="true">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </span>
+                                    <div>
+                                        <h4>Resume / CV</h4>
+                                        <p>Mentor's uploaded resume</p>
+                                    </div>
+                                </div>
+                                <div class="application-detail-resume-actions" role="group" aria-label="Resume actions">
+                                    <a class="application-detail-resume-open" href="{{ app.resume.url }}" target="_blank" rel="noopener noreferrer">
+                                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                                        <span>Open CV</span>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                {% if app.user.is_mentor %}
+                    {% if app.github or app.linkedin or app.site or app.devpost %}
+                        <div class="application-social-links" aria-label="Applicant links">
+                            {% if app.github %}
+                                <a href="{{ app.github }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                    <span>GitHub</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                                </a>
+                            {% endif %}
+                            {% if app.linkedin %}
+                                <a href="{{ app.linkedin }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+                                    <span>LinkedIn</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                                </a>
+                            {% endif %}
+                            {% if app.site %}
+                                <a href="{{ app.site }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                                    <span>Personal website</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                                </a>
+                            {% endif %}
+                            {% if app.devpost %}
+                                <a href="{{ app.devpost }}" class="application-social-link" target="_blank" rel="noopener noreferrer">
+                                    <img src="{% static 'img/devpost.svg' %}" alt=""/>
+                                    <span>Devpost</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square application-social-external" aria-hidden="true"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div class="col-md-4 margin-left application-comments-column">
+                <h3>Comments</h3>
+                <hr>
+                {% for comment in comments %}
+                    <p class="application-comment-text">{{ comment.text }}</p>
+                    <p style="color:gray;">by <span title="{{ comment.author.get_full_name }}">{{ comment.author.email }}</span>
+                        <small class="pull-right">{{ comment.created_at|timesince }} ago</small>
+                    </p>
+                    <hr>
+                {% endfor %}
+                <form action="" method="post" id="commentsForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="app_id" value="{{ app.pk }}"/>
+                    <textarea id="commentSection" name="comment_text" class="form-control" placeholder="Write a comment..."
+                              rows="3" required maxlength="500"></textarea>
+                    <button name="add_comment" class="btn btn-block btn-default" value="comment">Add comment</button>
+                </form>
+            </div>
+        {% else %}
         <div class="col-md-8 margin-right">
             <dl class="dl-horizontal">
                 <dt>
@@ -195,6 +393,7 @@
                 </button>
             </form>
         </div>
+        {% endif %}
     {% endif %}
 {% endblock %}
 
@@ -203,25 +402,32 @@
         {% if app and app.user.is_volunteer and not user.has_volunteer_access %}
         {% else %}
             <div class="panel-footer">
-                <form action="" method="post">
-                    {% csrf_token %}
-                    <input type="hidden" name="app_id" value="{{ app.pk }}"/>
-                    {% if app.is_pending %}
-                        <button name="invite" class="btn btn-success btn-block" value="invite">Invite</button>
-                    {% elif app.is_expired %}
-                        <button name="invite" class="btn btn-success btn-block" value="invite">Invite again</button>
-                    {% elif app.is_invited %}
-                        <button name="cancel_invite" class="btn btn-danger btn-block" value="cancel_invite">Cancel invitation</button>
-                    {% elif app.is_rejected %}
-                        <button name="cancel_invite" class="btn btn-danger btn-block" value="cancel_invite">Move back to review</button>
-                    {% endif %}
-                </form>
-            <br>
-                <form action="" method="post">
-                    {% csrf_token %}
-                    <input type="hidden" name="app_id" value="{{ app.pk }}"/>
-                    <button name="reject" class="btn btn-danger btn-block" value="reject">Reject</button>
-                </form>
+                <details class="application-options">
+                    <summary class="application-options-toggle">
+                        <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                        <span>Options</span>
+                    </summary>
+                    <div class="application-options-menu">
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="app_id" value="{{ app.pk }}"/>
+                            {% if app.is_pending %}
+                                <button name="invite" class="btn btn-success btn-block" value="invite">Invite</button>
+                            {% elif app.is_expired %}
+                                <button name="invite" class="btn btn-success btn-block" value="invite">Invite again</button>
+                            {% elif app.is_invited %}
+                                <button name="cancel_invite" class="btn btn-danger btn-block" value="cancel_invite">Cancel invitation</button>
+                            {% elif app.is_rejected %}
+                                <button name="cancel_invite" class="btn btn-danger btn-block" value="cancel_invite">Move back to review</button>
+                            {% endif %}
+                        </form>
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="app_id" value="{{ app.pk }}"/>
+                            <button name="reject" class="btn btn-danger btn-block" value="reject">Reject</button>
+                        </form>
+                    </div>
+                </details>
             </div>
         {% endif %}
     {% endif %}

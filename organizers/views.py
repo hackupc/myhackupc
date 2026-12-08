@@ -100,12 +100,23 @@ def add_comment(application, user, text):
 
 
 def hacker_tabs(user):
-    new_app = models.HackerApplication.objects.exclude(vote__user_id=user.id).filter(
-        status=APP_PENDING, submission_date__lte=timezone.now() - timedelta(hours=2)
+    applications_left_to_review = (
+        models.HackerApplication.objects.exclude(vote__user_id=user.id)
+        .filter(
+            status=APP_PENDING,
+            submission_date__lte=timezone.now() - timedelta(hours=2),
+        )
+        .count()
     )
     t = [
         ("Application", reverse("app_list"), False),
-        ("Review", reverse("review"), "new" if new_app else ""),
+        (
+            "Review",
+            reverse("review"),
+            ("count", applications_left_to_review)
+            if applications_left_to_review
+            else False,
+        ),
     ]
     if user.has_dubious_access and getattr(settings, "DUBIOUS_ENABLED", False):
         t.append(
@@ -304,17 +315,6 @@ class ApplicationDetailView(TabsViewMixin, IsOrganizerMixin, TemplateView):
         context["app"] = application
         context["vote"] = self.can_vote()
         context["max_vote"] = dict(models.VOTES)
-        if self.can_vote():
-            context["apps_left_to_vote"] = (
-                models.HackerApplication.objects.exclude(
-                    vote__user_id=self.request.user.id
-                )
-                .filter(
-                    status=APP_PENDING,
-                    submission_date__lte=timezone.now() - timedelta(hours=2),
-                )
-                .count()
-            )
 
         context["comments"] = models.ApplicationComment.objects.filter(
             hacker=application

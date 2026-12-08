@@ -3,7 +3,6 @@
 {% load static %}
 {% load bootstrap3 %}
 {% block head_title %}Dashboard{% endblock %}
-<link href='https://fonts.googleapis.com/css?family=Silkscreen' rel='stylesheet'>
 
 {% block panel %}
     <div class="row">
@@ -37,11 +36,11 @@
                         You are applying for {{ company_name }} as a sponsor
                     {% endif %}
                     {% if app_type == 'H' %}
-                    <span style="color: #231F20; font-family: Silkscreen, sans-serif;">Hacker</span>
+                    <span style="color: #231F20;">Hacker</span>
                     {% elif app_type == 'V' %}
-                    <span style="color: #231F20; font-family: Silkscreen, sans-serif;">Volunteer</span>
+                    <span style="color: #231F20;">Volunteer</span>
                     {% elif app_type == 'M' %}
-                    <span style="color: #231F20; font-family: Silkscreen, sans-serif;">Mentor</span>
+                    <span style="color: #231F20;">Mentor</span>
                     {% endif %}
                 </p>
                 {% if app_type == 'H' and h_app_timeleft and not is_sponsor %}
