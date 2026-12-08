@@ -98,6 +98,10 @@
                 }
 
                 if (data.success == true) {
+                  const alertClass = data.diet === 'No dietary restriction.' ? 'alert-warning'
+                    : data.diet === 'Vegetarian' ? 'alert-success'
+                    : 'alert-info';
+                  $('#success').removeClass('alert-success alert-info alert-warning').addClass(alertClass);
                   $('#success').fadeOut("fast");
                   $('#success').fadeIn("fast");
                   document.getElementById('succ').innerHTML = "User allowed to entry <br> Diet: <b>" + data.diet + "</b>";
