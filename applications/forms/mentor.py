@@ -126,6 +126,7 @@ class MentorApplicationForm(_BaseApplicationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["resume"].required = True
 
     bootstrap_field_info = {
         "👤 Personal Info": {
