@@ -104,9 +104,15 @@ class BaseApplication(models.Model):
     def get_diet_color(self):
         colors = {
             D_NONE: "white",
-            D_VEGETARIAN: "#7ABE6F",
+            D_VEGETARIAN: "#1B7F3B",
+            D_VEGAN: "#1B7F3B",
         }
         return colors.get(self.diet, "#42A2CB")
+
+    def get_qr_color(self):
+        if self.diet in (D_VEGAN, D_VEGETARIAN):
+            return "1B7F3B"
+        return "000000"
 
     def __str__(self):
         return self.user.email
@@ -117,7 +123,9 @@ class BaseApplication(models.Model):
 
     def get_soft_status_display(self):
         text = self.get_status_display()
-        if BLACKLIST_TEXT == text or (DUBIOUS_TEXT == text and not self.contacted):
+        if text in (BLACKLIST_TEXT, DISCARDED_TEXT) or (
+            DUBIOUS_TEXT == text and not self.contacted
+        ):
             return PENDING_TEXT
         if DUBIOUS_TEXT == text and self.contacted:
             return "Action Required - Check your email"
@@ -165,6 +173,9 @@ class BaseApplication(models.Model):
 
     def is_dubious(self):
         return self.status == APP_DUBIOUS
+
+    def is_discarded(self):
+        return self.status == APP_DISCARDED
 
     def can_be_cancelled(self):
         return (

@@ -15,6 +15,7 @@ from applications import emails
 from applications.emails import send_batch_emails
 from applications.models import (
     APP_PENDING,
+    APP_DISCARDED,
     APP_DUBIOUS,
     APP_BLACKLISTED,
     APP_INVITED,
@@ -25,7 +26,7 @@ from applications.models import (
 from organizers import models
 from organizers.tables import (
     ApplicationsListTable,
-    ApplicationFilter,
+    HackerApplicationFilter,
     AdminApplicationsListTable,
     InviteFilter,
     DubiousListTable,
@@ -56,8 +57,13 @@ if getattr(settings, "REIMBURSEMENT_ENABLED", False):
 
 
 def hacker_tabs(user):
-    new_app = models.HackerApplication.objects.exclude(vote__user_id=user.id).filter(
-        status=APP_PENDING, submission_date__lte=timezone.now() - timedelta(hours=2)
+    new_app = (
+        models.HackerApplication.objects.exclude(vote__user_id=user.id)
+        .exclude(discards__user_id=user.id)
+        .filter(
+            status=APP_PENDING,
+            submission_date__lte=timezone.now() - timedelta(hours=2),
+        )
     )
     t = [
         ("Application", reverse("app_list"), False),
@@ -148,9 +154,9 @@ class ApplicationsListView(
 ):
     template_name = "applications_list.html"
     table_class = ApplicationsListTable
-    filterset_class = ApplicationFilter
+    filterset_class = HackerApplicationFilter
     table_pagination = {"per_page": 100}
-    exclude_columns = ("detail", "status", "vote_avg")
+    exclude_columns = ("detail", "status", "vote_avg", "my_vote")
     export_name = "applications"
 
     def get(self, request, *args, **kwargs):
@@ -161,8 +167,11 @@ class ApplicationsListView(
         return hacker_tabs(self.request.user)
 
     def get_queryset(self):
-        return models.HackerApplication.annotate_vote(
-            models.HackerApplication.objects.all()
+        return models.annotate_my_vote(
+            models.HackerApplication.annotate_vote(
+                models.HackerApplication.objects.all()
+            ),
+            self.request.user,
         )
 
     def get_context_data(self, **kwargs):
@@ -252,9 +261,9 @@ class WaitlistedApplicationsListView(
 ):
     # This view is to send all hacker applications left under_review to waitlisted
     def post(self, request, *args, **kwargs):
-        models.HackerApplication.objects.filter(status=APP_PENDING).update(
-            status=APP_REJECTED
-        )
+        models.HackerApplication.objects.filter(
+            status__in=[APP_PENDING, APP_DISCARDED]
+        ).update(status=APP_REJECTED)
         return HttpResponse(status=200)
 
 
