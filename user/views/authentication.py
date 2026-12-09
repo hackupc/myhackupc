@@ -121,8 +121,6 @@ def activate(request, uid, token):
         return redirect('root')
 
     if tokens.account_activation_token.check_token(user, token):
-        messages.success(request, "Email verified!")
-
         user.email_verified = True
         user.save()
         auth.login(request, user)

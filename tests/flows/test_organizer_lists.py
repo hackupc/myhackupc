@@ -1,9 +1,10 @@
 import pytest
 from django.urls import reverse
 
-from applications.models import APP_BLACKLISTED, APP_DUBIOUS, APP_INVITED, APP_PENDING, APP_REJECTED
+from applications.models import APP_BLACKLISTED, APP_DISCARDED, APP_DUBIOUS, APP_INVITED, APP_PENDING, APP_REJECTED
 from applications.models.hacker import HackerApplication
 from organizers.models import MY_VOTE_NONE, MY_VOTE_SKIPPED, MY_VOTE_VOTED, Vote
+from teams.models import Team
 from tests.factories import (
     HackerApplicationFactory,
     MentorApplicationFactory,
@@ -174,6 +175,35 @@ def test_director_can_invite_volunteer(director_client):
     app.refresh_from_db()
     assert response.status_code == 302
     assert app.status == APP_INVITED
+
+
+@pytest.mark.django_db
+def test_waitlist_all_moves_discarded_to_waitlist(director_client):
+    client, director = director_client
+    discarded = HackerApplicationFactory(status=APP_DISCARDED)
+
+    response = client.post(reverse("waitlisted"))
+
+    discarded.refresh_from_db()
+    assert response.status_code == 200
+    assert discarded.status == APP_REJECTED
+
+
+@pytest.mark.django_db
+def test_invite_team_list_counts_discarded_members(director_client):
+    client, director = director_client
+    team_code = "team-with-discarded"
+    for status in [APP_INVITED, APP_INVITED, APP_INVITED, APP_DISCARDED]:
+        app = HackerApplicationFactory(status=status)
+        Team.objects.create(team_code=team_code, user=app.user)
+
+    response = client.get(reverse("invite_teams_list"))
+
+    rows = [row.record for row in response.context["table"].rows]
+    assert response.status_code == 200
+    assert [(r["user__team__team_code"], r["members"], r["live_pending"]) for r in rows] == [
+        (team_code, 4, 1)
+    ]
 
 
 @pytest.mark.django_db
