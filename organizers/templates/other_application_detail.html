@@ -128,6 +128,7 @@
                     {% include 'include/field.html' with desc='Study?' value=app.study_work|yesno %}
                     {% include 'include/field.html' with desc='University' value=app.university %}
                     {% include 'include/field.html' with desc='Graduation' value=app.graduation_year %}
+                    {% include 'include/field.html' with desc='Graduation month' value=app.get_graduation_month_display %}
                     {% include 'include/field.html' with desc='Degree' value=app.degree %}
                     {% include 'include/field.html' with desc='Position' value=app.company %}
                     {% include 'include/field.html' with desc='First hack?' value=app.first_timer|yesno %}
