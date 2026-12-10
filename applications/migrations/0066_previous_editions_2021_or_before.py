@@ -29,7 +29,7 @@ def forwards(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('applications', '0064_auto_20260118_1201'),
+        ('applications', '0065_discarded_status'),
     ]
 
     operations = [
