@@ -62,7 +62,8 @@ def test_mentor_graduation_month_required_for_2026(mentor_client):
 @pytest.mark.django_db
 def test_mentor_working_has_no_graduation_month(mentor_client):
     client, user = mentor_client
-    data = {**VALID_MENTOR_FORM, "study_work": "False", "company": "ACME"}
+    resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
+    data = {**VALID_MENTOR_FORM, "study_work": "False", "company": "ACME", "resume": resume}
     response = client.post(reverse("dashboard"), data=data)
     assert response.status_code == 302
     assert MentorApplication.objects.get(user=user).graduation_month is None
