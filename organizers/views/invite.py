@@ -15,6 +15,7 @@ from applications import emails
 from applications.emails import send_batch_emails
 from applications.models import (
     APP_PENDING,
+    APP_DISCARDED,
     APP_DUBIOUS,
     APP_BLACKLISTED,
     APP_INVITED,
@@ -44,6 +45,7 @@ class InviteTeamListView(
             models.HackerApplication.objects.filter(
                 status__in=[
                     APP_PENDING,
+                    APP_DISCARDED,
                     APP_CONFIRMED,
                     APP_LAST_REMIDER,
                     APP_INVITED,
@@ -67,7 +69,10 @@ class InviteTeamListView(
                 ),
                 live_pending=Count(
                     Concat("status", "user__id", output_field=CharField()),
-                    filter=Q(status__in=[APP_PENDING, APP_REJECTED], online=False),
+                    filter=Q(
+                        status__in=[APP_PENDING, APP_DISCARDED, APP_REJECTED],
+                        online=False,
+                    ),
                     distinct=True,
                 ),
             )
