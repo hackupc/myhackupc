@@ -12,10 +12,12 @@ APP_EXPIRED = "E"
 APP_DUBIOUS = "D"
 APP_INVALID = "IV"
 APP_BLACKLISTED = "BL"
+APP_DISCARDED = "DC"
 
 PENDING_TEXT = "Under review"
 DUBIOUS_TEXT = "Dubious"
 BLACKLIST_TEXT = "Blacklisted"
+DISCARDED_TEXT = "Discarded"
 STATUS = [
     (APP_PENDING, PENDING_TEXT),
     (APP_REJECTED, "Wait listed"),
@@ -28,6 +30,7 @@ STATUS = [
     (APP_DUBIOUS, DUBIOUS_TEXT),
     (APP_INVALID, "Invalid"),
     (APP_BLACKLISTED, BLACKLIST_TEXT),
+    (APP_DISCARDED, DISCARDED_TEXT),
 ]
 
 NO_ANSWER = "NA"
@@ -102,16 +105,25 @@ KIND_STUDIES = [
 ]
 
 HACK_NAME = getattr(hackathon_variables, "HACKATHON_NAME", "HackAssistant")
-EXTRA_NAME_VOLUNTEER = [" 2019 o anterior", " 2021", " 2022", " 2023", " 2024", " 2025"]
-EXTRA_NAME_MENTOR = [" 2019 or before", " 2021", " 2022", " 2023", " 2024", " 2025"]
+# Keys are stored in the DB (which_hack); never reuse or renumber them.
+# Key 1 (2021) was merged into key 0 ("2021 or before"). There was no 2020 edition.
+PREVIOUS_HACKS_YEARS = [
+    (0, None),
+    (2, "2022"),
+    (3, "2023"),
+    (4, "2024"),
+    (5, "2025"),
+    (6, "2026"),
+]
 
 PREVIOUS_HACKS_VOLUNTEER = [
-    (i, HACK_NAME + EXTRA_NAME_VOLUNTEER[i])
-    for i in range(0, len(EXTRA_NAME_VOLUNTEER))
+    (key, "%s %s" % (HACK_NAME, year or "2021 o anterior"))
+    for key, year in PREVIOUS_HACKS_YEARS
 ]
 
 PREVIOUS_HACKS_MENTOR = [
-    (i, HACK_NAME + EXTRA_NAME_MENTOR[i]) for i in range(0, len(EXTRA_NAME_MENTOR))
+    (key, "%s %s" % (HACK_NAME, year or "2021 or before"))
+    for key, year in PREVIOUS_HACKS_YEARS
 ]
 
 YEARS = [

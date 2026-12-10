@@ -126,6 +126,7 @@ class MentorApplicationForm(_BaseApplicationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["resume"].required = True
         self.fields["graduation_month"].choices = models.MONTHS_SELECT
         if self.instance._state.adding:
             self.initial["graduation_year"] = ""
