@@ -26,7 +26,7 @@
     {% endif %}
     {% csrf_token %}
     {% include 'include/bootstrap_form.html' %}
-    <small><span style="color: red;">*</span> Indicates required field.</small>
+    <small><span style="color: red;">*</span> {% if app_type == 'V' %}Campo obligatorio{% else %}Indicates required field.{% endif %}</small>
     <div style="padding: 15px; text-align: center;">
       {% if is_hacker %}
       <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; display: inline-block; border: 1px solid #ffeeba;">
@@ -40,7 +40,7 @@
 
     {% if not application or application.can_be_edit %}
         <button class="btn btn-success btn-block" type="submit" {% if application and not application.can_be_edit %} disabled {% endif %}>{% if application %}Update application{% else %}
-            Submit application{% endif %}</button>
+            {% if app_type == 'V' %}Finalizar inscripción{% else %}Submit application{% endif %}{% endif %}</button>
 
     {% endif %}
 </form>
