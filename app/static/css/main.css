@@ -473,3 +473,56 @@ input:-webkit-autofill
     justify-content: center!important;
     display: flex;
 }
+
+/* application form: article about how to apply and time left */
+.application-guide {
+    background-color: #002b56;
+    color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.application-guide p {
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.application-guide .btn {
+    background-color: #ffc845;
+    color: #231F20;
+    font-weight: bold;
+    white-space: normal;
+}
+
+.application-guide .btn:hover, .application-guide .btn:focus {
+    background-color: #ffffff;
+}
+
+.application-countdown {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+@media (min-width: 1366px) { /*narrower screens have no room beside the form*/
+    .application-countdown {
+        position: fixed;
+        right: 8px;
+        bottom: 15px;
+        z-index: 1000; /*below the navbar, the footer and the cookie notice*/
+        width: 115px;
+        margin-bottom: 0;
+        padding: 8px;
+        font-size: 12px;
+        color: #ffffff;
+        background-color: #5B5340;
+        border-radius: 8px;
+        pointer-events: none; /*it can be over a field: let the clicks go through*/
+        transition: opacity .2s linear;
+    }
+
+    .application-countdown-hidden {
+        opacity: 0;
+    }
+}
