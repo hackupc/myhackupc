@@ -1,0 +1,36 @@
+{% if app_type == 'H' and h_app_timeleft or app_type == 'V' and h_app_volunteer_timeleft or app_type == 'M' and h_app_mentor_timeleft %}
+    <div class="application-countdown" id="application_countdown">
+        Time until applications close:
+        <strong>
+            {% if app_type == 'V' %}
+                {% include 'include/deadline_countdown.html' with timeleft=h_app_volunteer_timeleft %}
+            {% elif app_type == 'M' %}
+                {% include 'include/deadline_countdown.html' with timeleft=h_app_mentor_timeleft %}
+            {% else %}
+                {% include 'include/deadline_countdown.html' %}
+            {% endif %}
+        </strong>
+    </div>
+    <script>
+        // The countdown floats on wide screens (see main.css): keep it above the cookie notice and
+        // hide it from the submit button down, so it never covers the button nor the footer
+        $(document).ready(function () {
+            var countdown = document.getElementById('application_countdown');
+            var submit = document.querySelector('#signup_form button[type=submit]');
+            var cookies = document.getElementById('cookie-notice');
+
+            function place() {
+                var cookies_height = cookies.offsetHeight ? window.innerHeight - cookies.getBoundingClientRect().top : 0;
+                var bottom = Math.max(cookies_height, 0) + 15;
+                countdown.style.bottom = bottom + 'px';
+                countdown.classList.toggle('application-countdown-hidden',
+                    !!submit && submit.getBoundingClientRect().top < window.innerHeight - bottom + 15);
+            }
+
+            place();
+            $(window).on('scroll resize load', place);
+            // base.html removes the notice about a second after accepting it
+            $('#cookie-notice-button').on('click', function () { setTimeout(place, 1100); });
+        });
+    </script>
+{% endif %}

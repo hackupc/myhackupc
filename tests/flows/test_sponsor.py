@@ -44,6 +44,18 @@ def test_sponsor_can_submit_application(db):
 
 
 @pytest.mark.django_db
+def test_sponsor_form_is_submitted_without_ajax(db):
+    # SponsorApplicationView answers with HTML, which application_submit.js can't handle
+    sponsor_user = SponsorUserFactory()
+    token = Token.objects.create(user=sponsor_user).uuid_str()
+    uid = urlsafe_base64_encode(force_bytes(sponsor_user.pk))
+    response = Client().get(f"/sponsor/{uid}/{token}/")
+    assert response.status_code == 200
+    assert 'id="signup_form"' in response.content.decode()
+    assert "application_submit.js" not in response.content.decode()
+
+
+@pytest.mark.django_db
 def test_organizer_can_view_sponsor_list(director_client):
     client, _ = director_client
     response = client.get(reverse("sponsor_list"))
