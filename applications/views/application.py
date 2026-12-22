@@ -7,7 +7,7 @@ from django import http
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import ValidationError
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.views import View
@@ -156,6 +156,18 @@ def get_deadline(application):
     return deadline
 
 
+def is_ajax(request):
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def form_errors_response(form):
+    errors = {
+        field: [error["message"] for error in field_errors]
+        for field, field_errors in form.errors.get_json_data().items()
+    }
+    return JsonResponse({"errors": errors}, status=400)
+
+
 class ApplicationDashboard(DashboardMixin, TabsView):
     template_name = "dashboard.html"
 
@@ -266,8 +278,12 @@ class ApplicationDashboard(DashboardMixin, TabsView):
                 application.set_blacklist()
             application.save()
 
+            if is_ajax(request):
+                return JsonResponse({"redirect": reverse("root")})
             return HttpResponseRedirect(reverse("root"))
         else:
+            if is_ajax(request):
+                return form_errors_response(form)
             c = self.get_context_data()
             c.update({"form": form})
             return render(request, self.template_name, c)
@@ -344,8 +360,12 @@ class ApplicationEditView(IsHackerMixin, TabsView):
             application.save()
             messages.success(request, "Application changes saved successfully!")
 
+            if is_ajax(request):
+                return JsonResponse({"redirect": reverse("application")})
             return HttpResponseRedirect(reverse("application"))
         else:
+            if is_ajax(request):
+                return form_errors_response(form)
             c = self.get_context_data()
             c.update({"form": form})
             return render(request, self.template_name, c)

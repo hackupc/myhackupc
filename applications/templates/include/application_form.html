@@ -13,7 +13,7 @@
     }
 
 </style>
-<form class="signup " enctype="multipart/form-data" id="signup_form" method="post" action="">
+<form class="signup " enctype="multipart/form-data" id="signup_form" method="post" action="" data-lang="{% if app_type == 'V' %}es{% else %}en{% endif %}" data-max-upload-size="{{ h_max_upload_size|stringformat:'d' }}">
     {% if app_type == 'H' %}
       {% if not application or application.can_be_edit %}
       <div class="application-guide">
@@ -34,10 +34,10 @@
       </div>
       {% endif %}
     </div>
-    <p id="error_message" style="display: none;"></p>
+    <div id="error_message" class="alert alert-danger" role="alert" tabindex="-1" style="display: none;"></div>
 
     {% if not application or application.can_be_edit %}
-        <button class="btn btn-success btn-block" type="submit" {% if application and not application.can_be_edit %} disabled {% endif %}>{% if application %}Update application{% else %}
+        <button class="btn btn-success btn-block" type="submit" autocomplete="off" {% if application and not application.can_be_edit %} disabled {% endif %}>{% if application %}Update application{% else %}
             Submit application{% endif %}</button>
 
     {% endif %}
@@ -46,6 +46,8 @@
 <link href='https://fonts.googleapis.com/css?family=Silkscreen' rel='stylesheet'>
 <script src="{% static 'lib/typeahead.min.js' %}"></script>
 <script src="{% static 'js/form_modifiers.js' %}"></script>
+{# the sponsor view doesn't answer with JSON: its form is submitted as usual #}
+{% if not is_sponsor %}<script src="{% static 'js/application_submit.js' %}"></script>{% endif %}
 <!-- <script type="text/javascript" src=""></script> -->
 
 <script>
@@ -352,6 +354,7 @@
                 var check_phone = function () {
                     server_errors.remove();
                     server_errors = $();
+                    phone.siblings('.server-error').remove();
                     var value = phone.val().trim();
                     var invalid = value !== '' && (value.length > 16 || !phone_regex.test(value));
                     phone.parent().toggleClass('has-error', invalid);
