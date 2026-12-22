@@ -34,8 +34,10 @@ class HackerApplication(BaseApplication):
     # Hacker will assist face-to-face or online
     online = models.BooleanField(default=False)
 
-    # Where did the hacker discover us?
-    discover = models.IntegerField(default=False)
+    # Where did the hacker discover us? Empty in applications older than this question
+    discover = MultiSelectField(
+        choices=DISCOVER, max_choices=DISCOVER_MAX_CHOICES, blank=True
+    )
 
     # Explain a little bit what projects have you done lately
     projects = models.TextField(max_length=500, blank=True, null=True)

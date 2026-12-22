@@ -86,6 +86,7 @@ class HackerApplicationFactory(factory.django.DjangoModelFactory):
     under_age = False
     first_timer = True
     favourite_emoji = "🚀"
+    discover = ["3"]
     online = False
 
 

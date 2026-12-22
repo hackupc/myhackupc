@@ -415,6 +415,20 @@
                     }
                 });
 
+                // at least one "discover" option, and no more than data-max-choices
+                var discover = $('input[name="discover"]');
+                var check_discover = function () {
+                    var checked = discover.filter(':checked').length;
+                    discover.not(':checked').prop('disabled', checked >= discover.data('max-choices'));
+                    discover[0].setCustomValidity(checked ? '' : 'Please select at least one option.');
+                };
+                // when the form is read-only every field is disabled. Don't look at the options themselves:
+                // Firefox keeps the ones disabled by check_discover after a reload
+                if (discover.length && !favourite_emoji.prop('disabled')) {
+                    discover.change(check_discover);
+                    check_discover();
+                }
+
             {% endif %}
             {% if app_type == 'M' %}
                 setUpCharCounterOn('#id_fluent', '#fluent_char_count');
@@ -525,7 +539,7 @@
                 timer = setTimeout(saveData, timeout);
 
             });
-            $('input[type=radio],select').change(function () {
+            $('input[type=radio],input[type=checkbox],select').change(function () {
                 if (timer) {
                     clearTimeout(timer);
                 }
@@ -558,6 +572,7 @@
                     url: '{% url 'save_draft' %}',
                     type: 'post',
                     data: form_obj,
+                    traditional: true, // send multiple values as name=1&name=2, not name[]
                     success: function (response) {
                         $('.saved-string').html('Saved!');
                         clear_timer = setTimeout(function () {

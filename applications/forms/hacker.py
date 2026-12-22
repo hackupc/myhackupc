@@ -184,6 +184,7 @@ class HackerApplicationForm(_BaseApplicationForm):
         )
         self.fields["resume"].required = True
         self.fields["favourite_emoji"].required = True
+        self.fields["discover"].required = True
         self.fields["gender"].required = False
         self.fields["graduation_year"].choices = models.YEARS_SELECT
         self.fields["graduation_month"].choices = models.MONTHS_SELECT
@@ -272,6 +273,7 @@ class HackerApplicationForm(_BaseApplicationForm):
             '<span class="emoji-picker-open"> or <button type="button" class="btn btn-default btn-sm" '
             'id="emoji_picker_button" aria-expanded="false">choose one</button></span>'
             '<div class="emoji-picker-panel" id="emoji_picker" style="display: none;"></div>',
+            "discover": "Select up to %s options." % models.DISCOVER_MAX_CHOICES,
             "description": "<span id='description_char_count'></span><br>"
             "Be original! Using AI to answer this question might penalize your application.",
             "projects": "Tell us about your personal projects, awards, or any work that you are proud of.   <br>"
@@ -281,34 +283,6 @@ class HackerApplicationForm(_BaseApplicationForm):
             "origin": "If you don’t see your city, choose the closest one! <br> Please type following this schema: <strong>city, province, country</strong>",
         }
 
-        class CustomSelect(forms.Select):
-            def create_option(
-                self, name, value, label, selected, index, subindex=None, attrs=None
-            ):
-                if index == 0:
-                    attrs = {"disabled": "disabled"}
-                return super().create_option(
-                    name, value, label, selected, index, subindex=subindex, attrs=attrs
-                )
-
-        def clean_discover(self):
-            discover = self.cleaned_data.get("discover")
-            if discover == "":
-                raise forms.ValidationError("Please select an option.")
-            return discover
-
-        discover_choices = (
-            ("", "- Select an option -"),
-            (1, "HackUPC's social media"),
-            (2, "Through your university (social media, emails...)"),
-            (3, "Friends"),
-            (4, "Posters"),
-            (5, "Other hackathons"),
-            (6, "Online ads"),
-            (7, "Past editions"),
-            (8, "Other"),
-        )
-
         widgets = {
             "origin": forms.TextInput(attrs={"autocomplete": "off"}),
             "description": forms.Textarea(
@@ -316,7 +290,9 @@ class HackerApplicationForm(_BaseApplicationForm):
             ),
             "projects": forms.Textarea(attrs={"rows": 3, "cols": 40, "id": "projects"}),
             "favourite_emoji": forms.TextInput(attrs={"autocomplete": "off"}),
-            "discover": CustomSelect(choices=discover_choices),
+            "discover": forms.CheckboxSelectMultiple(
+                attrs={"data-max-choices": models.DISCOVER_MAX_CHOICES}
+            ),
             "tshirt_size": forms.Select(),
             "diet": forms.Select(),
             "graduation_year": forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),

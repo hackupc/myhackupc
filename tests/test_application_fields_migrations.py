@@ -5,6 +5,7 @@ from django.db.migrations.executor import MigrationExecutor
 
 BEFORE = "0067_graduation_years_and_month"
 FAVOURITE_EMOJI = "0068_favourite_emoji"
+DISCOVER_MULTIPLE = "0069_discover_multiple"
 
 
 @pytest.fixture
@@ -42,3 +43,15 @@ def test_lenny_faces_are_cleared(migrate):
     assert stored_values(apps, "HackerApplication", "favourite_emoji", pks) == ["", ""]
     apps = migrate(BEFORE)
     assert stored_values(apps, "HackerApplication", "lennyface", pks) == ["-.-", "-.-"]
+
+
+def test_discover_answers_are_kept(migrate):
+    apps = migrate(FAVOURITE_EMOJI)
+    pks = create_applications(apps, "HackerApplication", [{"discover": 3}, {"discover": 8}, {}])
+    apps = migrate(DISCOVER_MULTIPLE)
+    assert stored_values(apps, "HackerApplication", "discover", pks) == [["3"], ["8"], []]
+
+    model = apps.get_model("applications", "HackerApplication")
+    model.objects.filter(pk=pks[1]).update(discover="2,5")
+    apps = migrate(FAVOURITE_EMOJI)
+    assert stored_values(apps, "HackerApplication", "discover", pks) == [3, 2, 0]

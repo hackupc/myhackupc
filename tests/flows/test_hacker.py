@@ -24,7 +24,7 @@ VALID_HACKER_FORM = {
     "online": False,
     "university": "Universitat Politècnica de Catalunya",
     "degree": "Computer Science",
-    "discover": "3",
+    "discover": ["1", "3"],
 }
 
 
