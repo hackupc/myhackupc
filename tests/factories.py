@@ -85,7 +85,7 @@ class HackerApplicationFactory(factory.django.DjangoModelFactory):
     gender = "NA"
     under_age = False
     first_timer = True
-    lennyface = "( ͡° ͜ʖ ͡°)"
+    favourite_emoji = "🚀"
     online = False
 
 

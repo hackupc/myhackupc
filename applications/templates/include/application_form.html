@@ -379,7 +379,42 @@
                     return graduation_year.val() === String(graduation_year.data('month-year'));
                 });
                 graduation_month.parent().addClass('required');
-                
+
+                // emoji picker, only downloaded when it is opened. Phones already have emojis in their keyboard
+                var favourite_emoji = $('#id_favourite_emoji');
+                var emoji_button = $('#emoji_picker_button');
+                var emoji_panel = $('#emoji_picker');
+                var toggle_emoji_panel = function (show) {
+                    emoji_panel.toggle(show);
+                    emoji_button.attr('aria-expanded', show);
+                };
+                emoji_button.prop('disabled', favourite_emoji.prop('disabled')).click(function () {
+                    toggle_emoji_panel(!emoji_panel.is(':visible'));
+                    if (emoji_panel.children().length) return;
+                    var picker = $('<emoji-picker class="light"></emoji-picker>').attr({
+                        'data-source': '{% static 'lib/emoji-picker-element/data.json' %}'
+                    });
+                    picker.on('emoji-click', function (event) {
+                        // input triggers the draft autosave
+                        favourite_emoji.val(event.originalEvent.detail.unicode).trigger('input').focus();
+                        toggle_emoji_panel(false);
+                    });
+                    emoji_panel.append(picker);
+                    import('{% static 'lib/emoji-picker-element/picker.js' %}').catch(function () {
+                        // the emoji can still be typed
+                        toggle_emoji_panel(false);
+                        emoji_panel.empty();
+                    });
+                });
+                $(document).on('click', function (event) {
+                    if (!$(event.target).closest('#emoji_picker, #emoji_picker_button').length) toggle_emoji_panel(false);
+                }).on('keydown', function (event) {
+                    if (event.key === 'Escape' && emoji_panel.is(':visible')) {
+                        toggle_emoji_panel(false);
+                        emoji_button.focus();
+                    }
+                });
+
             {% endif %}
             {% if app_type == 'M' %}
                 setUpCharCounterOn('#id_fluent', '#fluent_char_count');
@@ -483,7 +518,7 @@
             var timer;
             var clear_timer;
             var timeout = 5000; // Timout duration
-            $('input,textarea').keyup(function () {
+            $('input,textarea').on('keyup input', function () {
                 if (timer) {
                     clearTimeout(timer);
                 }

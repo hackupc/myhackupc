@@ -53,8 +53,8 @@ def get_stats(model):
     shirt_count_confirmed = defaultdict(int)
     diet_count = defaultdict(int)
     diet_count_confirmed = defaultdict(int)
-    lennyface_count = defaultdict(int)
-    lennyface_count_confirmed = defaultdict(int)
+    emoji_count = defaultdict(int)
+    emoji_count_confirmed = defaultdict(int)
     resume_count = defaultdict(int)
     resume_count_confirmed = defaultdict(int)
     study_work_count = defaultdict(int)
@@ -81,7 +81,8 @@ def get_stats(model):
             degree_count[a.degree] += 1
             first_timer_count[a.first_timer] += 1
         if hacker:
-            lennyface_count[a.lennyface] += 1
+            if a.favourite_emoji:
+                emoji_count[a.favourite_emoji] += 1
             resume_count['Resume'] += a.resume != ""
             resume_count['No resume'] += a.resume == ""
         if mentor and a.study_work:
@@ -106,7 +107,8 @@ def get_stats(model):
                 degree_count_confirmed[a.degree] += 1
                 first_timer_count_confirmed[a.first_timer] += 1
             if hacker:
-                lennyface_count_confirmed[a.lennyface] += 1
+                if a.favourite_emoji:
+                    emoji_count_confirmed[a.favourite_emoji] += 1
                 resume_count_confirmed['Resume'] += a.resume != ""
                 resume_count_confirmed['No resume'] += a.resume == ""
             if mentor and a.study_work:
@@ -147,10 +149,10 @@ def get_stats(model):
     degree_count_confirmed = [{'degree': x, 'applications': v} for (x, v) in
                               sorted(degree_count_confirmed.items(), key=lambda item: item[1])[-10:]]
 
-    lennyface_count = [{'lennyface': x, 'applications': v} for (x, v) in
-                       sorted(lennyface_count.items(), key=lambda item: item[1])[-5:]]
-    lennyface_count_confirmed = [{'lennyface': x, 'applications': v} for (x, v) in
-                                 sorted(lennyface_count_confirmed.items(), key=lambda item: item[1])[-5:]]
+    emoji_count = [{'emoji': x, 'applications': v} for (x, v) in
+                   sorted(emoji_count.items(), key=lambda item: item[1])[-5:]]
+    emoji_count_confirmed = [{'emoji': x, 'applications': v} for (x, v) in
+                             sorted(emoji_count_confirmed.items(), key=lambda item: item[1])[-5:]]
 
     attendance_count = [{'attendance': x, 'applications': v} for (x, v) in attendance_count.items()]
     attendance_count_confirmed = [{'attendance': x, 'applications': v} for (x, v) in
@@ -180,8 +182,8 @@ def get_stats(model):
             'origin_confirmed': origin_count_confirmed,
             'diet': diet_count,
             'diet_confirmed': diet_count_confirmed,
-            'lennyface': lennyface_count,
-            'lennyface_confirmed': lennyface_count_confirmed,
+            'emoji': emoji_count,
+            'emoji_confirmed': emoji_count_confirmed,
             'resume': resume_count,
             'resume_confirmed': resume_count_confirmed,
             'other_diet': '<br>'.join([el for el in other_diet]),

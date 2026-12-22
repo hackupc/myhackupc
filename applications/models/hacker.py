@@ -10,8 +10,11 @@ class HackerApplication(BaseApplication):
     # Is this your first hackathon?
     first_timer = models.BooleanField(default=False)
 
-    # Random lenny face
-    lennyface = models.CharField(max_length=20, default="-.-")
+    # Favourite emoji. The longest emojis (ZWJ sequences with skin tones) take 10 code points,
+    # 15 for the browser, which counts UTF-16 units. Empty in applications older than this question.
+    favourite_emoji = models.CharField(
+        max_length=20, blank=True, default="", validators=[validate_emoji]
+    )
 
     # Studies
     kind_studies = models.CharField(

@@ -19,7 +19,7 @@ class HackerApplicationForm(_BaseApplicationForm):
                 {"name": "origin", "space": 12},
                 {"name": "phone_number", "space": 12},
                 {"name": "under_age", "space": 12},
-                {"name": "lennyface", "space": 12},
+                {"name": "favourite_emoji", "space": 12},
                 {"name": "gender", "space": 12},
                 {"name": "other_gender", "space": 12},
             ],
@@ -183,6 +183,7 @@ class HackerApplicationForm(_BaseApplicationForm):
             use_required_attribute,
         )
         self.fields["resume"].required = True
+        self.fields["favourite_emoji"].required = True
         self.fields["gender"].required = False
         self.fields["graduation_year"].choices = models.YEARS_SELECT
         self.fields["graduation_month"].choices = models.MONTHS_SELECT
@@ -267,8 +268,10 @@ class HackerApplicationForm(_BaseApplicationForm):
             "graduation_year": "Please note that if you graduated more than a year ago you aren't allowed to participate",
             "degree": "What's your major/degree?",
             "other_diet": "Please note that the logistics team needs this information to ensure we can do our best to accommodate everyone’s needs. However, if dietary requirements are not clearly justified or specified in advance, it may be impossible for us to provide the appropriate options.",
-            "lennyface": 'tip: you can chose from here <a href="http://textsmili.es/" target="_blank">'
-            " http://textsmili.es/</a>",
+            "favourite_emoji": "Type a single emoji"
+            '<span class="emoji-picker-open"> or <button type="button" class="btn btn-default btn-sm" '
+            'id="emoji_picker_button" aria-expanded="false">choose one</button></span>'
+            '<div class="emoji-picker-panel" id="emoji_picker" style="display: none;"></div>',
             "description": "<span id='description_char_count'></span><br>"
             "Be original! Using AI to answer this question might penalize your application.",
             "projects": "Tell us about your personal projects, awards, or any work that you are proud of.   <br>"
@@ -312,6 +315,7 @@ class HackerApplicationForm(_BaseApplicationForm):
                 attrs={"rows": 3, "cols": 40, "id": "description"}
             ),
             "projects": forms.Textarea(attrs={"rows": 3, "cols": 40, "id": "projects"}),
+            "favourite_emoji": forms.TextInput(attrs={"autocomplete": "off"}),
             "discover": CustomSelect(choices=discover_choices),
             "tshirt_size": forms.Select(),
             "diet": forms.Select(),
@@ -327,7 +331,7 @@ class HackerApplicationForm(_BaseApplicationForm):
             "tshirt_size": "What's your t-shirt size?",
             "diet": "Dietary requirements",
             "phone_number": "Phone number",
-            "lennyface": 'Which "lenny face" represents you better?',
+            "favourite_emoji": "What's your favourite emoji?",
             "discover": "How did you hear about us?",
             "origin": "Where are you joining us from?",
             "description": "Why are you excited about %s?" % settings.HACKATHON_NAME,

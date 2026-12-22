@@ -20,7 +20,7 @@ VALID_HACKER_FORM = {
     "graduation_month": "6",
     "gender": "NA",
     "first_timer": True,
-    "lennyface": "( ͡° ͜ʖ ͡°)",
+    "favourite_emoji": "🚀",
     "online": False,
     "university": "Universitat Politècnica de Catalunya",
     "degree": "Computer Science",
