@@ -98,11 +98,10 @@ class MentorApplicationForm(_BaseApplicationForm):
         widget=forms.RadioSelect,
     )
 
-    study_work = forms.TypedChoiceField(
+    occupation = forms.ChoiceField(
         required=True,
         label="Are you studying or working?",
-        coerce=lambda x: x == "True",
-        choices=((False, "Working"), (True, "Studying")),
+        choices=models.OCCUPATIONS,
         widget=forms.RadioSelect,
     )
 
@@ -144,7 +143,7 @@ class MentorApplicationForm(_BaseApplicationForm):
         },
         "🎓 Background Info": {
             "fields": [
-                {"name": "study_work", "space": 12},
+                {"name": "occupation", "space": 12},
                 {"name": "company", "space": 12},
                 # {"name": "university", "space": 12},
                 {"name": "degree", "space": 12},
@@ -232,13 +231,13 @@ class MentorApplicationForm(_BaseApplicationForm):
         mentor = self.cleaned_data["first_time_mentor"]
         if mentor and not data:
             self.add_error("which_hack", "Choose the hackathons you mentored")
-        study = self.cleaned_data["study_work"]
-        if study:
+        occupation = self.cleaned_data.get("occupation")
+        if occupation in (models.OCC_STUDYING, models.OCC_BOTH):
             # if not self.cleaned_data["university"]:
             #    self.add_error("university", "Type your university, please")
-            if not self.cleaned_data["degree"]:
+            if not self.cleaned_data.get("degree"):
                 self.add_error("degree", "Type your degree, please")
-            year = self.cleaned_data["graduation_year"]
+            year = self.cleaned_data.get("graduation_year")
             if not year:
                 self.add_error("graduation_year", "Choose your graduation year, please")
             if not year or int(year) != models.GRADUATION_MONTH_YEAR:
@@ -247,10 +246,11 @@ class MentorApplicationForm(_BaseApplicationForm):
                 self.add_error(
                     "graduation_month", "Choose your graduation month, please"
                 )
-        else:
+        elif occupation == models.OCC_WORKING:
             self.cleaned_data["graduation_year"] = models.DEFAULT_YEAR
             self.cleaned_data["graduation_month"] = None
-            if not self.cleaned_data["company"]:
+        if occupation in (models.OCC_WORKING, models.OCC_BOTH):
+            if not self.cleaned_data.get("company"):
                 self.add_error("company", "Type your company, please")
 
         return super(MentorApplicationForm, self).clean()

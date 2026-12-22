@@ -56,3 +56,22 @@ def test_old_draft_with_a_single_discover_option(hacker_client, stored, expected
     form = restored_form(client)
     assert form["degree"].value() == "Physics"
     assert checked_options(form, "discover") == expected
+
+
+@pytest.mark.django_db
+def test_mentor_draft_keeps_occupation(mentor_client):
+    client, _ = mentor_client
+    save_draft(client, {"occupation": "BOTH", "company": "ACME"})
+    assert checked_options(restored_form(client), "occupation") == ["BOTH"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("stored", ["True", False])
+def test_old_mentor_draft_with_study_work_still_loads(mentor_client, stored):
+    client, user = mentor_client
+    draft = DraftApplication(user=user)
+    draft.save_dict({"study_work": stored, "company": "ACME"})
+    draft.save()
+    form = restored_form(client)
+    assert form["company"].value() == "ACME"
+    assert checked_options(form, "occupation") == []

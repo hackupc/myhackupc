@@ -57,8 +57,8 @@ def get_stats(model):
     emoji_count_confirmed = defaultdict(int)
     resume_count = defaultdict(int)
     resume_count_confirmed = defaultdict(int)
-    study_work_count = defaultdict(int)
-    study_work_count_confirmed = defaultdict(int)
+    occupation_count = defaultdict(int)
+    occupation_count_confirmed = defaultdict(int)
     attendance_count = defaultdict(int)
     attendance_count_confirmed = defaultdict(int)
     online_count = defaultdict(int)
@@ -85,10 +85,8 @@ def get_stats(model):
                 emoji_count[a.favourite_emoji] += 1
             resume_count['Resume'] += a.resume != ""
             resume_count['No resume'] += a.resume == ""
-        if mentor and a.study_work:
-            study_work_count['Student'] += 1
-        elif mentor:
-            study_work_count['Worker'] += 1
+        if mentor:
+            occupation_count[a.get_occupation_display()] += 1
         if sponsor or volunteer or mentor:
             for day in a.get_attendance_display().split(', '):
                 attendance_count[day] += 1
@@ -111,10 +109,8 @@ def get_stats(model):
                     emoji_count_confirmed[a.favourite_emoji] += 1
                 resume_count_confirmed['Resume'] += a.resume != ""
                 resume_count_confirmed['No resume'] += a.resume == ""
-            if mentor and a.study_work:
-                study_work_count_confirmed['Student'] += 1
-            elif mentor:
-                study_work_count_confirmed['Worker'] += 1
+            if mentor:
+                occupation_count_confirmed[a.get_occupation_display()] += 1
             if a.diet == D_OTHER and a.other_diet:
                 other_diet.append(a.other_diet)
             if volunteer or mentor:
@@ -187,8 +183,8 @@ def get_stats(model):
             'resume': resume_count,
             'resume_confirmed': resume_count_confirmed,
             'other_diet': '<br>'.join([el for el in other_diet]),
-            'study_work': study_work_count,
-            'study_work_confirmed': study_work_count_confirmed,
+            'occupation': occupation_count,
+            'occupation_confirmed': occupation_count_confirmed,
             'attendance': attendance_count,
             'attendance_confirmed': attendance_count_confirmed,
             'online': online_count,

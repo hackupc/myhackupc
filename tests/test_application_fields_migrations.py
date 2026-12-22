@@ -6,6 +6,7 @@ from django.db.migrations.executor import MigrationExecutor
 BEFORE = "0067_graduation_years_and_month"
 FAVOURITE_EMOJI = "0068_favourite_emoji"
 DISCOVER_MULTIPLE = "0069_discover_multiple"
+MENTOR_OCCUPATION = "0070_mentor_occupation"
 
 
 @pytest.fixture
@@ -55,3 +56,16 @@ def test_discover_answers_are_kept(migrate):
     model.objects.filter(pk=pks[1]).update(discover="2,5")
     apps = migrate(FAVOURITE_EMOJI)
     assert stored_values(apps, "HackerApplication", "discover", pks) == [3, 2, 0]
+
+
+def test_study_work_becomes_occupation(migrate):
+    apps = migrate(DISCOVER_MULTIPLE)
+    rows = [{"study_work": True}, {"study_work": False}, {"study_work": False}]
+    pks = create_applications(apps, "MentorApplication", rows)
+    apps = migrate(MENTOR_OCCUPATION)
+    assert stored_values(apps, "MentorApplication", "occupation", pks) == ["STUDYING", "WORKING", "WORKING"]
+
+    model = apps.get_model("applications", "MentorApplication")
+    model.objects.filter(pk=pks[2]).update(occupation="BOTH")
+    apps = migrate(DISCOVER_MULTIPLE)
+    assert stored_values(apps, "MentorApplication", "study_work", pks) == [True, False, True]

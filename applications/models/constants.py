@@ -163,6 +163,16 @@ DISCOVER = [
 ]
 DISCOVER_MAX_CHOICES = 3
 
+OCC_WORKING = "WORKING"
+OCC_STUDYING = "STUDYING"
+OCC_BOTH = "BOTH"
+
+OCCUPATIONS = [
+    (OCC_WORKING, "Working"),
+    (OCC_STUDYING, "Studying"),
+    (OCC_BOTH, "Both"),
+]
+
 ENGLISH_LEVEL = [(i, str(i)) for i in range(1, 5 + 1)]
 
 DUBIOUS_NONE = "OK"

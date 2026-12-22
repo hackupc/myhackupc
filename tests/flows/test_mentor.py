@@ -9,7 +9,7 @@ from tests.factories import MentorApplicationFactory
 VALID_MENTOR_FORM = {
     "gender": "NA",
     "under_age": "False",
-    "study_work": "True",
+    "occupation": "STUDYING",
     "english_level": "3",
     "attendance": ["1"],
     "tshirt_size": "M",
@@ -63,10 +63,76 @@ def test_mentor_graduation_month_required_for_2026(mentor_client):
 def test_mentor_working_has_no_graduation_month(mentor_client):
     client, user = mentor_client
     resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
-    data = {**VALID_MENTOR_FORM, "study_work": "False", "company": "ACME", "resume": resume}
+    data = {**VALID_MENTOR_FORM, "occupation": "WORKING", "company": "ACME", "resume": resume}
     response = client.post(reverse("dashboard"), data=data)
     assert response.status_code == 302
     assert MentorApplication.objects.get(user=user).graduation_month is None
+
+
+@pytest.mark.django_db
+def test_mentor_working_and_studying_keeps_both_answers(mentor_client):
+    client, user = mentor_client
+    resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
+    data = {**VALID_MENTOR_FORM, "occupation": "BOTH", "company": "ACME", "resume": resume}
+    response = client.post(reverse("dashboard"), data=data)
+    assert response.status_code == 302
+    app = MentorApplication.objects.get(user=user)
+    assert (app.occupation, app.company, app.degree) == ("BOTH", "ACME", "Computer Science")
+    assert (app.graduation_year, app.graduation_month) == (2026, 6)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "occupation, missing",
+    [
+        ("WORKING", {"company"}),
+        ("STUDYING", {"degree", "graduation_year"}),
+        ("BOTH", {"company", "degree", "graduation_year"}),
+        ("", {"occupation"}),
+        ("NEITHER", {"occupation"}),
+    ],
+)
+def test_mentor_required_fields_by_occupation(mentor_client, occupation, missing):
+    client, user = mentor_client
+    resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
+    data = {
+        **VALID_MENTOR_FORM,
+        "occupation": occupation,
+        "company": "",
+        "degree": "",
+        "graduation_year": "",
+        "graduation_month": "",
+        "resume": resume,
+    }
+    response = client.post(reverse("dashboard"), data=data)
+    assert response.status_code == 200
+    assert set(response.context["form"].errors) == missing
+
+
+@pytest.mark.django_db
+def test_mentor_both_requires_graduation_month_for_2026(mentor_client):
+    client, user = mentor_client
+    resume = SimpleUploadedFile("cv.pdf", b"pdf content", content_type="application/pdf")
+    data = {
+        **VALID_MENTOR_FORM,
+        "occupation": "BOTH",
+        "company": "ACME",
+        "graduation_month": "",
+        "resume": resume,
+    }
+    response = client.post(reverse("dashboard"), data=data)
+    assert response.status_code == 200
+    assert set(response.context["form"].errors) == {"graduation_month"}
+
+
+@pytest.mark.django_db
+def test_organizer_sees_mentor_occupation(director_client):
+    client, _ = director_client
+    app = MentorApplicationFactory(occupation="BOTH")
+    response = client.get(reverse("mentor_detail", kwargs={"id": app.uuid_str}))
+    assert response.status_code == 200
+    assert "Occupation" in response.content.decode()
+    assert "Both" in response.content.decode()
 
 
 @pytest.mark.django_db

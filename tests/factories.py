@@ -135,7 +135,7 @@ class MentorApplicationFactory(factory.django.DjangoModelFactory):
     experience = "5 years of software development"
     why_mentor = "I want to share my knowledge with students."
     participated = "HackUPC 2023"
-    study_work = True
+    occupation = "STUDYING"
     degree = "Computer Science"
     graduation_year = 2026
     first_time_mentor = True

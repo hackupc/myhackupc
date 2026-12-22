@@ -2,7 +2,7 @@
 <style>
     #id_under_age > div, #id_tshirt_size > div, #id_graduation_year > div, #id_team > div, #id_first_timer > div,
     #id_scholarship > div, #id_reimb > div, #id_first_time_volunteer > div, #id_which_hack > div, #id_attendance > div,
-    #id_english_level > div, #id_first_time_mentor > div , #id_study_work > div, #id_online > div{
+    #id_english_level > div, #id_first_time_mentor > div , #id_occupation > div, #id_online > div{
         display: inline-block;
         padding-right: 20px;
         margin-bottom: 0;
@@ -488,40 +488,24 @@
                 var university_mentor = $('#id_university');
                 var degree_mentor = $('#id_degree');
                 var graduation_year = $('#id_graduation_year');
-                var worker = $('input[name="study_work"][value="True"]');
-                var student = $('input[name="study_work"][value="False"]');
-                conditional_field(degree_mentor, worker, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(degree_mentor, student, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(university_mentor, worker, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(university_mentor, student, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(company_mentor, worker, function () {
-                    return student.prop("checked");
-                });
-                conditional_field(company_mentor, student, function () {
-                    return student.prop("checked");
-                });
-                conditional_field(graduation_year, worker, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(graduation_year, student, function () {
-                    return worker.prop("checked");
-                });
+                var occupation = $('input[name="occupation"]');
+                var is_working = function () {
+                    return ['WORKING', 'BOTH'].includes(occupation.filter(':checked').val());
+                };
+                var is_studying = function () {
+                    return ['STUDYING', 'BOTH'].includes(occupation.filter(':checked').val());
+                };
+                conditional_field(degree_mentor, occupation, is_studying);
+                conditional_field(university_mentor, occupation, is_studying);
+                conditional_field(company_mentor, occupation, is_working);
+                conditional_field(graduation_year, occupation, is_studying);
                 // graduation month is only asked when studying and graduating in GRADUATION_MONTH_YEAR
                 var graduation_month = $('#id_graduation_month');
                 var show_graduation_month = function () {
-                    return worker.prop("checked") && graduation_year.val() === String(graduation_year.data('month-year'));
+                    return is_studying() && graduation_year.val() === String(graduation_year.data('month-year'));
                 };
                 conditional_field(graduation_month, graduation_year, show_graduation_month);
-                conditional_field(graduation_month, worker, show_graduation_month);
-                conditional_field(graduation_month, student, show_graduation_month);
+                conditional_field(graduation_month, occupation, show_graduation_month);
                 company_mentor.parent().addClass('required');
                 university_mentor.parent().addClass('required');
                 degree_mentor.parent().addClass('required');
