@@ -150,6 +150,29 @@ DEFAULT_YEAR = datetime.now().year + 1
 YEARS_SELECT = [("", "Select your graduation year")] + YEARS
 MONTHS_SELECT = [("", "Select your graduation month")] + MONTHS
 
+# Keys are stored in the DB (discover); never reuse or renumber them.
+DISCOVER = [
+    (1, "HackUPC's social media"),
+    (2, "Through your university (social media, emails...)"),
+    (3, "Friends"),
+    (4, "Posters"),
+    (5, "Other hackathons"),
+    (6, "Online ads"),
+    (7, "Past editions"),
+    (8, "Other"),
+]
+DISCOVER_MAX_CHOICES = 3
+
+OCC_WORKING = "WORKING"
+OCC_STUDYING = "STUDYING"
+OCC_BOTH = "BOTH"
+
+OCCUPATIONS = [
+    (OCC_WORKING, "Working"),
+    (OCC_STUDYING, "Studying"),
+    (OCC_BOTH, "Both"),
+]
+
 ENGLISH_LEVEL = [(i, str(i)) for i in range(1, 5 + 1)]
 
 DUBIOUS_NONE = "OK"

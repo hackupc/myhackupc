@@ -86,7 +86,7 @@
                 {% if not vote %}
                     {% include 'include/field.html' with desc='My vote' value=my_vote %}
                 {% endif %}
-                {% include 'include/field.html' with desc='Lenny face' value=app.lennyface %}
+                {% include 'include/field.html' with desc='Favourite emoji' value=app.favourite_emoji %}
                 {% include 'include/field.html' with desc='Name' value=app.user.name %}
                 {% include 'include/field.html' with desc='Submitted' value=app.submission_date|naturaltime %}
                 {% include 'include/field.html' with desc='Country' value=app.origin_country %}
