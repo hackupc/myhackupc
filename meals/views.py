@@ -228,7 +228,8 @@ class MealsCoolAPI(View, IsVolunteerMixin):
         hacker_ate = Eaten.objects.filter(meal=current_meal, user=hacker_application.user)
         times_hacker_ate = hacker_ate.count()
         if times_hacker_ate >= current_meal.times:
-            last_time = hacker_ate.last().time.strftime("%H:%M:%S")
+            last_eaten = hacker_ate.last().time.astimezone(timezone.pytz.timezone("CET"))
+            last_time = last_eaten.strftime("%H:%M:%S")
             error_message = 'Warning! Hacker already ate %d out of %d times! Last one at %s' % (
                 times_hacker_ate,
                 current_meal.times,
