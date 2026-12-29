@@ -18,6 +18,7 @@ class HackerApplication(BaseApplication):
         max_length=300, choices=KIND_STUDIES, default=NO_ANSWER
     )
     graduation_year = models.IntegerField(choices=YEARS, default=DEFAULT_YEAR)
+    graduation_month = models.IntegerField(choices=MONTHS, null=True, blank=True)
     university = models.CharField(max_length=300)
     degree = models.CharField(max_length=300)
 

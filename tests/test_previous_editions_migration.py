@@ -9,7 +9,7 @@ from applications.models import MentorApplication, VolunteerApplication
 from tests.factories import MentorApplicationFactory, VolunteerApplicationFactory
 
 migration = importlib.import_module(
-    "applications.migrations.0065_previous_editions_2021_or_before"
+    "applications.migrations.0066_previous_editions_2021_or_before"
 )
 
 
