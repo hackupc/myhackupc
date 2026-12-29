@@ -125,7 +125,7 @@
                     <h3>Mentor</h3>
                     </dt>
                     <dd></dd>
-                    {% include 'include/field.html' with desc='Study?' value=app.study_work|yesno %}
+                    {% include 'include/field.html' with desc='Occupation' value=app.get_occupation_display %}
                     {% include 'include/field.html' with desc='University' value=app.university %}
                     {% include 'include/field.html' with desc='Graduation' value=app.graduation_year %}
                     {% include 'include/field.html' with desc='Graduation month' value=app.get_graduation_month_display %}

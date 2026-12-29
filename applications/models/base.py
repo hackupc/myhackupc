@@ -17,6 +17,7 @@ from app import utils, hackathon_variables
 from user.models import User, BlacklistUser
 from user import models as userModels
 from applications.validators import (
+    validate_emoji,
     validate_file_extension,
     validate_file_extension_size,
 )

@@ -2,7 +2,7 @@
 <style>
     #id_under_age > div, #id_tshirt_size > div, #id_graduation_year > div, #id_team > div, #id_first_timer > div,
     #id_scholarship > div, #id_reimb > div, #id_first_time_volunteer > div, #id_which_hack > div, #id_attendance > div,
-    #id_english_level > div, #id_first_time_mentor > div , #id_study_work > div, #id_online > div{
+    #id_english_level > div, #id_first_time_mentor > div , #id_occupation > div, #id_online > div{
         display: inline-block;
         padding-right: 20px;
         margin-bottom: 0;
@@ -379,7 +379,56 @@
                     return graduation_year.val() === String(graduation_year.data('month-year'));
                 });
                 graduation_month.parent().addClass('required');
-                
+
+                // emoji picker, only downloaded when it is opened. Phones already have emojis in their keyboard
+                var favourite_emoji = $('#id_favourite_emoji');
+                var emoji_button = $('#emoji_picker_button');
+                var emoji_panel = $('#emoji_picker');
+                var toggle_emoji_panel = function (show) {
+                    emoji_panel.toggle(show);
+                    emoji_button.attr('aria-expanded', show);
+                };
+                emoji_button.prop('disabled', favourite_emoji.prop('disabled')).click(function () {
+                    toggle_emoji_panel(!emoji_panel.is(':visible'));
+                    if (emoji_panel.children().length) return;
+                    var picker = $('<emoji-picker class="light"></emoji-picker>').attr({
+                        'data-source': '{% static 'lib/emoji-picker-element/data.json' %}'
+                    });
+                    picker.on('emoji-click', function (event) {
+                        // input triggers the draft autosave
+                        favourite_emoji.val(event.originalEvent.detail.unicode).trigger('input').focus();
+                        toggle_emoji_panel(false);
+                    });
+                    emoji_panel.append(picker);
+                    import('{% static 'lib/emoji-picker-element/picker.js' %}').catch(function () {
+                        // the emoji can still be typed
+                        toggle_emoji_panel(false);
+                        emoji_panel.empty();
+                    });
+                });
+                $(document).on('click', function (event) {
+                    if (!$(event.target).closest('#emoji_picker, #emoji_picker_button').length) toggle_emoji_panel(false);
+                }).on('keydown', function (event) {
+                    if (event.key === 'Escape' && emoji_panel.is(':visible')) {
+                        toggle_emoji_panel(false);
+                        emoji_button.focus();
+                    }
+                });
+
+                // at least one "discover" option, and no more than data-max-choices
+                var discover = $('input[name="discover"]');
+                var check_discover = function () {
+                    var checked = discover.filter(':checked').length;
+                    discover.not(':checked').prop('disabled', checked >= discover.data('max-choices'));
+                    discover[0].setCustomValidity(checked ? '' : 'Please select at least one option.');
+                };
+                // when the form is read-only every field is disabled. Don't look at the options themselves:
+                // Firefox keeps the ones disabled by check_discover after a reload
+                if (discover.length && !favourite_emoji.prop('disabled')) {
+                    discover.change(check_discover);
+                    check_discover();
+                }
+
             {% endif %}
             {% if app_type == 'M' %}
                 setUpCharCounterOn('#id_fluent', '#fluent_char_count');
@@ -439,40 +488,24 @@
                 var university_mentor = $('#id_university');
                 var degree_mentor = $('#id_degree');
                 var graduation_year = $('#id_graduation_year');
-                var worker = $('input[name="study_work"][value="True"]');
-                var student = $('input[name="study_work"][value="False"]');
-                conditional_field(degree_mentor, worker, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(degree_mentor, student, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(university_mentor, worker, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(university_mentor, student, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(company_mentor, worker, function () {
-                    return student.prop("checked");
-                });
-                conditional_field(company_mentor, student, function () {
-                    return student.prop("checked");
-                });
-                conditional_field(graduation_year, worker, function () {
-                    return worker.prop("checked");
-                });
-                conditional_field(graduation_year, student, function () {
-                    return worker.prop("checked");
-                });
+                var occupation = $('input[name="occupation"]');
+                var is_working = function () {
+                    return ['WORKING', 'BOTH'].includes(occupation.filter(':checked').val());
+                };
+                var is_studying = function () {
+                    return ['STUDYING', 'BOTH'].includes(occupation.filter(':checked').val());
+                };
+                conditional_field(degree_mentor, occupation, is_studying);
+                conditional_field(university_mentor, occupation, is_studying);
+                conditional_field(company_mentor, occupation, is_working);
+                conditional_field(graduation_year, occupation, is_studying);
                 // graduation month is only asked when studying and graduating in GRADUATION_MONTH_YEAR
                 var graduation_month = $('#id_graduation_month');
                 var show_graduation_month = function () {
-                    return worker.prop("checked") && graduation_year.val() === String(graduation_year.data('month-year'));
+                    return is_studying() && graduation_year.val() === String(graduation_year.data('month-year'));
                 };
                 conditional_field(graduation_month, graduation_year, show_graduation_month);
-                conditional_field(graduation_month, worker, show_graduation_month);
-                conditional_field(graduation_month, student, show_graduation_month);
+                conditional_field(graduation_month, occupation, show_graduation_month);
                 company_mentor.parent().addClass('required');
                 university_mentor.parent().addClass('required');
                 degree_mentor.parent().addClass('required');
@@ -483,14 +516,14 @@
             var timer;
             var clear_timer;
             var timeout = 5000; // Timout duration
-            $('input,textarea').keyup(function () {
+            $('input,textarea').on('keyup input', function () {
                 if (timer) {
                     clearTimeout(timer);
                 }
                 timer = setTimeout(saveData, timeout);
 
             });
-            $('input[type=radio],select').change(function () {
+            $('input[type=radio],input[type=checkbox],select').change(function () {
                 if (timer) {
                     clearTimeout(timer);
                 }
@@ -523,6 +556,7 @@
                     url: '{% url 'save_draft' %}',
                     type: 'post',
                     data: form_obj,
+                    traditional: true, // send multiple values as name=1&name=2, not name[]
                     success: function (response) {
                         $('.saved-string').html('Saved!');
                         clear_timer = setTimeout(function () {

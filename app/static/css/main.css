@@ -253,6 +253,28 @@ img {
     }
 }
 
+/* favourite emoji of the application form */
+.emoji-picker-panel {
+    position: absolute;
+    z-index: 10;
+    margin-top: 5px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+}
+
+.emoji-picker-panel emoji-picker {
+    --emoji-size: 24px;
+    --emoji-padding: 6px;
+    --input-font-size: 14px;
+    --input-padding: 6px;
+}
+
+@media (pointer: coarse) {
+    /*phones and tablets: use the emojis of the keyboard*/
+    .emoji-picker-open, .emoji-picker-panel {
+        display: none !important;
+    }
+}
+
 /* cookie notice */
 #cookie-notice{
     position:fixed;

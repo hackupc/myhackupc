@@ -19,7 +19,7 @@ class HackerApplicationForm(_BaseApplicationForm):
                 {"name": "origin", "space": 12},
                 {"name": "phone_number", "space": 12},
                 {"name": "under_age", "space": 12},
-                {"name": "lennyface", "space": 12},
+                {"name": "favourite_emoji", "space": 12},
                 {"name": "gender", "space": 12},
                 {"name": "other_gender", "space": 12},
             ],
@@ -183,6 +183,8 @@ class HackerApplicationForm(_BaseApplicationForm):
             use_required_attribute,
         )
         self.fields["resume"].required = True
+        self.fields["favourite_emoji"].required = True
+        self.fields["discover"].required = True
         self.fields["gender"].required = False
         self.fields["graduation_year"].choices = models.YEARS_SELECT
         self.fields["graduation_month"].choices = models.MONTHS_SELECT
@@ -267,8 +269,11 @@ class HackerApplicationForm(_BaseApplicationForm):
             "graduation_year": "Please note that if you graduated more than a year ago you aren't allowed to participate",
             "degree": "What's your major/degree?",
             "other_diet": "Please note that the logistics team needs this information to ensure we can do our best to accommodate everyone’s needs. However, if dietary requirements are not clearly justified or specified in advance, it may be impossible for us to provide the appropriate options.",
-            "lennyface": 'tip: you can chose from here <a href="http://textsmili.es/" target="_blank">'
-            " http://textsmili.es/</a>",
+            "favourite_emoji": "Type a single emoji"
+            '<span class="emoji-picker-open"> or <button type="button" class="btn btn-default btn-sm" '
+            'id="emoji_picker_button" aria-expanded="false">choose one</button></span>'
+            '<div class="emoji-picker-panel" id="emoji_picker" style="display: none;"></div>',
+            "discover": "Select up to %s options." % models.DISCOVER_MAX_CHOICES,
             "description": "<span id='description_char_count'></span><br>"
             "Be original! Using AI to answer this question might penalize your application.",
             "projects": "Tell us about your personal projects, awards, or any work that you are proud of.   <br>"
@@ -278,41 +283,16 @@ class HackerApplicationForm(_BaseApplicationForm):
             "origin": "If you don’t see your city, choose the closest one! <br> Please type following this schema: <strong>city, province, country</strong>",
         }
 
-        class CustomSelect(forms.Select):
-            def create_option(
-                self, name, value, label, selected, index, subindex=None, attrs=None
-            ):
-                if index == 0:
-                    attrs = {"disabled": "disabled"}
-                return super().create_option(
-                    name, value, label, selected, index, subindex=subindex, attrs=attrs
-                )
-
-        def clean_discover(self):
-            discover = self.cleaned_data.get("discover")
-            if discover == "":
-                raise forms.ValidationError("Please select an option.")
-            return discover
-
-        discover_choices = (
-            ("", "- Select an option -"),
-            (1, "HackUPC's social media"),
-            (2, "Through your university (social media, emails...)"),
-            (3, "Friends"),
-            (4, "Posters"),
-            (5, "Other hackathons"),
-            (6, "Online ads"),
-            (7, "Past editions"),
-            (8, "Other"),
-        )
-
         widgets = {
             "origin": forms.TextInput(attrs={"autocomplete": "off"}),
             "description": forms.Textarea(
                 attrs={"rows": 3, "cols": 40, "id": "description"}
             ),
             "projects": forms.Textarea(attrs={"rows": 3, "cols": 40, "id": "projects"}),
-            "discover": CustomSelect(choices=discover_choices),
+            "favourite_emoji": forms.TextInput(attrs={"autocomplete": "off"}),
+            "discover": forms.CheckboxSelectMultiple(
+                attrs={"data-max-choices": models.DISCOVER_MAX_CHOICES}
+            ),
             "tshirt_size": forms.Select(),
             "diet": forms.Select(),
             "graduation_year": forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),
@@ -327,7 +307,7 @@ class HackerApplicationForm(_BaseApplicationForm):
             "tshirt_size": "What's your t-shirt size?",
             "diet": "Dietary requirements",
             "phone_number": "Phone number",
-            "lennyface": 'Which "lenny face" represents you better?',
+            "favourite_emoji": "What's your favourite emoji?",
             "discover": "How did you hear about us?",
             "origin": "Where are you joining us from?",
             "description": "Why are you excited about %s?" % settings.HACKATHON_NAME,
