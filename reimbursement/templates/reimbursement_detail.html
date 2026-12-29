@@ -131,6 +131,7 @@
 
     {% endif %}
     <script src="{% static 'lib/typeahead.min.js' %}"></script>
+    <script src="{% static 'js/accent_insensitive_typeahead.js' %}"></script>
     <script src="{% static 'js/form_modifiers.js' %}"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
@@ -164,7 +165,7 @@
                     var matches = [];
                     // find the strings starting with the query
                     $.each(json, function (i, city) {
-                        if (city.toLowerCase().indexOf(query.toLowerCase()) !== -1) {
+                        if (normalize_text(city).indexOf(normalize_text(query)) !== -1) {
                             matches.push(city);
                         }
                     });
