@@ -8,7 +8,7 @@ class VolunteerApplicationForm(_BaseApplicationForm):
         required=True,
         label="Restricciones alimentarias",
         choices=models.DIETS_ES,
-        help_text="Estas son las diferentes opciones que tenemos. No podemos asegurar que la carne sea halal.",
+        help_text="Estas son las diferentes opciones que tenemos. No podemos asegurar que la carne sea halal",
     )
 
     first_timer = forms.BooleanField(
@@ -34,17 +34,17 @@ class VolunteerApplicationForm(_BaseApplicationForm):
         label="¿Cuántos años tendrás en la fecha del evento?",
         initial=False,
         coerce=lambda x: x == "True",
-        choices=((False, "18 o más"), (True, "Entre 14 (incluido) y 18")),
+        choices=((False, "18 o más"), (True, "Entre 14 (incluido) y 17")),
         widget=forms.RadioSelect,
     )
     studies_and_course = forms.CharField(
         required=True,
-        label="¿Qué estudias y en qué curso estás / en qué año te graduaste?",
+        label="¿Qué estudias o has estudiado? ¿En qué año estás o en qué año te graduaste?",
         widget=forms.Textarea(attrs={"rows": 1, "cols": 40}),
     )
     night_shifts = forms.TypedChoiceField(
         required=True,
-        label="¿Estarias de acuerdo en seguir ayudando pasado medianoche?",
+        label="¿Estarías de acuerdo en seguir ayudando pasado medianoche?",
         choices=models.NIGHT_SHIFT_ES,
         help_text="No exigimos a nadie quedarse hasta ninguna hora en particular",
         widget=forms.RadioSelect,
@@ -59,24 +59,28 @@ class VolunteerApplicationForm(_BaseApplicationForm):
 
     degree = forms.CharField(initial="NA", widget=forms.HiddenInput(), required=False)
 
+    weakness = forms.CharField(
+        initial="NA", widget=forms.HiddenInput(), required=False
+    )
+
     terms_and_conditions = forms.BooleanField(
         required=False,
         label='He leído, entendido y acepto los <a href="/terms_and_conditions" target="_blank">%s '
         "Términos y Condiciones</a> "
         'y la <a href="/privacy_and_cookies" '
         'target="_blank">%s Política de Privacidad y Cookies'
-        '</a>.<span style="color: red; font-weight: bold;"> '
+        '</a><span style="color: red; font-weight: bold;"> '
         "*</span>" % (settings.HACKATHON_NAME, settings.HACKATHON_NAME),
     )
 
     email_subscribe = forms.BooleanField(
         required=False,
-        label="Suscríbete a nuestra lista de marketing para informarte sobre nuestros próximos eventos.",
+        label="Suscríbete a nuestra lista de marketing para informarte sobre nuestros próximos eventos",
     )
 
     diet_notice = forms.BooleanField(
         required=False,
-        label='Autorizo a "HackersAtUpc" a utilizar mi información sobre alergias e intolerancias alimentarias únicamente para gestionar el servicio de catering.<span style="color: red; font-weight: bold;"> *</span>',
+        label='Autorizo a "HackersAtUpc" a utilizar mi información sobre alergias e intolerancias alimentarias únicamente para gestionar el servicio de catering<span style="color: red; font-weight: bold;"> *</span>',
     )
 
     valid = forms.BooleanField(
@@ -94,6 +98,9 @@ class VolunteerApplicationForm(_BaseApplicationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["tshirt_size"].choices = [
+            ("", "- Selecciona talla de camiseta -")
+        ] + models.TSHIRT_SIZES[1:]
 
     bootstrap_field_info = {
         "👤 Información Personal": {
@@ -129,9 +136,9 @@ class VolunteerApplicationForm(_BaseApplicationForm):
         "🎮 Intereses Personales": {
             "fields": [
                 {"name": "quality", "space": 12},
-                {"name": "weakness", "space": 12},
                 {"name": "cool_skill", "space": 12},
                 # Hidden
+                {"name": "weakness", "space": 12},
                 {"name": "graduation_year", "space": 12},
                 {"name": "university", "space": 12},
                 {"name": "degree", "space": 12},
@@ -192,7 +199,6 @@ class VolunteerApplicationForm(_BaseApplicationForm):
         other_fields = fields["❓ Otras Preguntas"]["fields"]
         polices_fields = [
             {"name": "terms_and_conditions", "space": 12},
-            {"name": "email_subscribe", "space": 12},
         ]
         if not discord:
             other_fields.extend(
@@ -202,6 +208,7 @@ class VolunteerApplicationForm(_BaseApplicationForm):
                 ]
             )
             polices_fields.append({"name": "diet_notice", "space": 12})
+        polices_fields.append({"name": "email_subscribe", "space": 12})
         # Fields that we only need the first time the hacker fills the application
         # https://stackoverflow.com/questions/9704067/test-if-django-modelform-has-instance
 
@@ -227,10 +234,10 @@ class VolunteerApplicationForm(_BaseApplicationForm):
             "other_diet": "Porfavor indica tus restricciones alimentarias. ¡Queremos assegurarnos que tenemos comida para ti!",
             "attendance": "Será una gran experiencia disfrutar de principio a fin con muchas cosas que hacer, pero está bien si no puedes venir todo el fin de semana",
             "languages": "No se necesita nivel de inglés para ser voluntari@, solo queremos comprobar quién se sentiría cómod@ realizando tareas que requieran comunicación en inglés",
-            "cool_skill": "Las 3 respuestas más originales tendrán un pequeño premio que se entregará en el 2º encuentro de voluntarios 😛",
+            "cool_skill": "Las 3 respuestas más originales tendrán un pequeño premio que se entregará en la 2ª reunión de voluntarios 😛",
             "friends": "Recuerda que todos tienen que aplicar por separado",
             "origin": "Ejemplo: Barcelona, Lleida",
-            "volunteer_motivation": "¡Puede ser una respuesta corta, solo tenemos curiosidad 😛!",
+            "volunteer_motivation": "¡Puede ser una respuesta corta, solo tenemos curiosidad! 😛",
         }
 
         class CustomSelect(forms.Select):
@@ -267,7 +274,7 @@ class VolunteerApplicationForm(_BaseApplicationForm):
         labels = {
             "gender": " ¿Con qué género te identificas?",
             "other_gender": "Me quiero describir",
-            "studies_and_course": "¿Qué estudias y en qué curso estás / en qué año te graduaste?",
+            "studies_and_course": "¿Qué estudias o has estudiado? ¿En qué año estás o en qué año te graduaste?",
             "graduation_year": "What year will you graduate?",
             "tshirt_size": "¿Cuál es tu talla de camiseta?",
             "diet": "Restricciones alimentarias",
@@ -275,12 +282,11 @@ class VolunteerApplicationForm(_BaseApplicationForm):
             "origin": "¿Cuál es tu lugar de residencia actual?",
             "which_hack": "¿En qué ediciones de %s has participado como voluntari@?"
             % settings.HACKATHON_NAME,
-            "attendance": "¿Qué días asistirás a HackUPC?",
+            "attendance": "¿Qué días puedes asistir a HackUPC?",
             "languages": "¿En qué idiomas te sientes cómod@ hablando?",
-            "quality": "Nombra una cualidad tuya:",
-            "weakness": "Ahora un punto débil:",
+            "quality": "¿Cuál dirías que es un punto fuerte y un punto débil que tienes?",
             "cool_skill": "¿Qué habilidad interesante o dato curioso tienes? ¡Sorpréndenos! 🎉",
-            "friends": "¿Estás aplicando con otr@s amig@s? Escribe sus nombres completos",
+            "friends": "¿Te estás inscribiendo con otr@s amig@s? Escribe sus nombres completos",
             "hear_about_us": "¿Cómo escuchaste sobre nosotros por primera vez?",
             "other_hear_about_us": "Especifica cómo nos conociste:",
             "volunteer_motivation": "¿Por qué quieres asistir como voluntari@ a HackUPC?",
