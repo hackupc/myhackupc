@@ -22,6 +22,7 @@ class MentorApplication(
 
     # University
     graduation_year = models.IntegerField(choices=YEARS, default=DEFAULT_YEAR)
+    graduation_month = models.IntegerField(choices=MONTHS, null=True, blank=True)
     university = models.CharField(max_length=300)
     degree = models.CharField(max_length=300)
 
@@ -39,7 +40,7 @@ class MentorApplication(
     first_time_mentor = models.BooleanField(null=False, default=False)
     fluent = models.CharField(max_length=150, null=False)
     experience = models.CharField(max_length=300, null=False)
-    study_work = models.BooleanField(max_length=300, null=False)
+    occupation = models.CharField(max_length=10, choices=OCCUPATIONS)
     university = models.CharField(max_length=300, null=True, blank=True)
     degree = models.CharField(max_length=300, null=True, blank=True)
     participated = models.TextField(max_length=500, blank=False)

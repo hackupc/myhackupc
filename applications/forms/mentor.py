@@ -98,11 +98,10 @@ class MentorApplicationForm(_BaseApplicationForm):
         widget=forms.RadioSelect,
     )
 
-    study_work = forms.TypedChoiceField(
+    occupation = forms.ChoiceField(
         required=True,
         label="Are you studying or working?",
-        coerce=lambda x: x == "True",
-        choices=((False, "Working"), (True, "Studying")),
+        choices=models.OCCUPATIONS,
         widget=forms.RadioSelect,
     )
 
@@ -118,15 +117,18 @@ class MentorApplicationForm(_BaseApplicationForm):
 
     graduation_year = forms.ChoiceField(
         required=False,
-        choices=models.YEARS,
+        choices=models.YEARS_SELECT,
         help_text="What year have you graduated on or when will you graduate",
         label="What year are you expecting to graduate?",
-        widget=forms.RadioSelect(),
+        widget=forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["resume"].required = True
+        self.fields["graduation_month"].choices = models.MONTHS_SELECT
+        if self.instance._state.adding:
+            self.initial["graduation_year"] = ""
 
     bootstrap_field_info = {
         "👤 Personal Info": {
@@ -141,11 +143,12 @@ class MentorApplicationForm(_BaseApplicationForm):
         },
         "🎓 Background Info": {
             "fields": [
-                {"name": "study_work", "space": 12},
+                {"name": "occupation", "space": 12},
                 {"name": "company", "space": 12},
                 # {"name": "university", "space": 12},
                 {"name": "degree", "space": 12},
                 {"name": "graduation_year", "space": 12},
+                {"name": "graduation_month", "space": 12},
                 {"name": "english_level", "space": 12},
                 {"name": "fluent", "space": 12},
                 {"name": "experience", "space": 12},
@@ -228,17 +231,26 @@ class MentorApplicationForm(_BaseApplicationForm):
         mentor = self.cleaned_data["first_time_mentor"]
         if mentor and not data:
             self.add_error("which_hack", "Choose the hackathons you mentored")
-        study = self.cleaned_data["study_work"]
-        if study:
+        occupation = self.cleaned_data.get("occupation")
+        if occupation in (models.OCC_STUDYING, models.OCC_BOTH):
             # if not self.cleaned_data["university"]:
             #    self.add_error("university", "Type your university, please")
-            if not self.cleaned_data["degree"]:
+            if not self.cleaned_data.get("degree"):
                 self.add_error("degree", "Type your degree, please")
-            if not self.cleaned_data["graduation_year"]:
+            year = self.cleaned_data.get("graduation_year")
+            if not year:
                 self.add_error("graduation_year", "Choose your graduation year, please")
-        else:
+            if not year or int(year) != models.GRADUATION_MONTH_YEAR:
+                self.cleaned_data["graduation_month"] = None
+            elif not self.cleaned_data.get("graduation_month"):
+                self.add_error(
+                    "graduation_month", "Choose your graduation month, please"
+                )
+        elif occupation == models.OCC_WORKING:
             self.cleaned_data["graduation_year"] = models.DEFAULT_YEAR
-            if not self.cleaned_data["company"]:
+            self.cleaned_data["graduation_month"] = None
+        if occupation in (models.OCC_WORKING, models.OCC_BOTH):
+            if not self.cleaned_data.get("company"):
                 self.add_error("company", "Type your company, please")
 
         return super(MentorApplicationForm, self).clean()
@@ -267,7 +279,8 @@ class MentorApplicationForm(_BaseApplicationForm):
         widgets = {
             "origin": forms.TextInput(attrs={"autocomplete": "off"}),
             "participated": forms.Textarea(attrs={"rows": 3, "cols": 40}),
-            "graduation_year": forms.RadioSelect(),
+            "graduation_year": forms.Select(attrs={"data-month-year": models.GRADUATION_MONTH_YEAR}),
+            "graduation_month": forms.Select(),
             "english_level": forms.RadioSelect(),
             "fluent": forms.Textarea(attrs={"rows": 2, "cols": 40}),
             "experience": forms.Textarea(attrs={"rows": 2, "cols": 40}),
@@ -283,6 +296,7 @@ class MentorApplicationForm(_BaseApplicationForm):
             "gender": "What gender do you identify as?",
             "other_gender": "Self-describe",
             "graduation_year": "What year are you expecting to graduate?",
+            "graduation_month": "What month are you expecting to graduate?",
             "tshirt_size": "What is your t-shirt size?",
             "diet": "Dietary requirements",
             "lennyface": 'Describe yourself in one "lenny face"?',

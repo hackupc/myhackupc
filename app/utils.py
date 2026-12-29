@@ -110,6 +110,7 @@ def get_substitutions_templates():
         "h_app_mentor_closed": is_app_closed("M"),
         "h_app_sponsor_closed": is_app_closed("S"),
         "h_app_timeleft": application_timeleft(),
+        "h_max_upload_size": settings.MAX_UPLOAD_SIZE,
         "h_is_event_weekend": is_event_weekend(),
         "h_app_volunteer_timeleft": application_timeleft("V"),
         "h_app_mentor_timeleft": application_timeleft("M"),

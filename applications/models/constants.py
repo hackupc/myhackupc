@@ -105,22 +105,73 @@ KIND_STUDIES = [
 ]
 
 HACK_NAME = getattr(hackathon_variables, "HACKATHON_NAME", "HackAssistant")
-EXTRA_NAME_VOLUNTEER = [" 2019 o anterior", " 2021", " 2022", " 2023", " 2024", " 2025"]
-EXTRA_NAME_MENTOR = [" 2019 or before", " 2021", " 2022", " 2023", " 2024", " 2025"]
+# Keys are stored in the DB (which_hack); never reuse or renumber them.
+# Key 1 (2021) was merged into key 0 ("2021 or before"). There was no 2020 edition.
+PREVIOUS_HACKS_YEARS = [
+    (0, None),
+    (2, "2022"),
+    (3, "2023"),
+    (4, "2024"),
+    (5, "2025"),
+    (6, "2026"),
+]
 
 PREVIOUS_HACKS_VOLUNTEER = [
-    (i, HACK_NAME + EXTRA_NAME_VOLUNTEER[i])
-    for i in range(0, len(EXTRA_NAME_VOLUNTEER))
+    (key, "%s %s" % (HACK_NAME, year or "2021 o anterior"))
+    for key, year in PREVIOUS_HACKS_YEARS
 ]
 
 PREVIOUS_HACKS_MENTOR = [
-    (i, HACK_NAME + EXTRA_NAME_MENTOR[i]) for i in range(0, len(EXTRA_NAME_MENTOR))
+    (key, "%s %s" % (HACK_NAME, year or "2021 or before"))
+    for key, year in PREVIOUS_HACKS_YEARS
 ]
 
 YEARS = [
-    (int(size), size) for size in ("2025 2026 2027 2028 2029 2030 2031 2032".split(" "))
+    (int(size), size) for size in ("2026 2027 2028 2029 2030 2031 2032 2033".split(" "))
+]
+# Graduation month is only asked when graduating in this year
+GRADUATION_MONTH_YEAR = 2026
+MONTHS = [
+    (1, "January"),
+    (2, "February"),
+    (3, "March"),
+    (4, "April"),
+    (5, "May"),
+    (6, "June"),
+    (7, "July"),
+    (8, "August"),
+    (9, "September"),
+    (10, "October"),
+    (11, "November"),
+    (12, "December"),
 ]
 DEFAULT_YEAR = datetime.now().year + 1
+# Dropdown choices with an empty first option, so the applicant must pick one
+YEARS_SELECT = [("", "Select your graduation year")] + YEARS
+MONTHS_SELECT = [("", "Select your graduation month")] + MONTHS
+
+# Keys are stored in the DB (discover); never reuse or renumber them.
+DISCOVER = [
+    (1, "HackUPC's social media"),
+    (2, "Through your university (social media, emails...)"),
+    (3, "Friends"),
+    (4, "Posters"),
+    (5, "Other hackathons"),
+    (6, "Online ads"),
+    (7, "Past editions"),
+    (8, "Other"),
+]
+DISCOVER_MAX_CHOICES = 3
+
+OCC_WORKING = "WORKING"
+OCC_STUDYING = "STUDYING"
+OCC_BOTH = "BOTH"
+
+OCCUPATIONS = [
+    (OCC_WORKING, "Working"),
+    (OCC_STUDYING, "Studying"),
+    (OCC_BOTH, "Both"),
+]
 
 ENGLISH_LEVEL = [(i, str(i)) for i in range(1, 5 + 1)]
 

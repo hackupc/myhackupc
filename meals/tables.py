@@ -42,9 +42,9 @@ class MealsListTable(tables.Table):
         model = Meal
         attrs = {'class': 'table table-hover'}
         template = 'templates/meals_list.html'
-        fields = ['name', 'kind', 'opened', 'eaten', 'times', 'starts', 'ends', ]
+        fields = ['name', 'checkin', 'kind', 'opened', 'eaten', 'times', 'starts', 'ends']
         empty_text = 'No meals available'
-        order_by = 'starts'
+        order_by = '-starts'
 
 
 class MealsUsersFilter(django_filters.FilterSet):
